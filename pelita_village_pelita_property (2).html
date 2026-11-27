@@ -1,0 +1,2317 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pelita Village - PELITA PROPERTY</title>
+  <meta name="description" content="Pelita Village by PELITA PROPERTY — Hunian nyaman tipe 36/84 legalitas SHM & PBG/IMB lengkap di Palembang. Simulasi KPR BTN dan informasi promo resmi." />
+  <meta name="robots" content="index, follow" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Pelita Village - PELITA PROPERTY" />
+  <meta property="og:description" content="Promo All In hunian siap huni tipe 36/84 legalitas SHM & PBG lengkap dari PELITA PROPERTY." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Montserrat:wght@500;600;700;800&family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    :root {
+      --accent: #eab308;
+      --accent-dark: #ca8a04;
+      --accent-soft: #fefce8;
+      --highlight: #facc15;
+      --font-main: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    body {
+      font-family: var(--font-main);
+      color: #0f172a;
+      background-color: #ffffff;
+    }
+    .bg-accent { background-color: var(--accent); }
+    .bg-accent:hover { background-color: var(--accent-dark); }
+    .text-accent { color: var(--accent-dark); }
+    .border-accent { border-color: var(--accent); }
+    .bg-accent-soft { background-color: var(--accent-soft); }
+    .text-highlight { color: var(--highlight); }
+
+    @keyframes floatPulse {
+      0%, 100% { transform: translateY(0); box-shadow: 0 10px 25px -5px rgba(22, 163, 74, 0.45); }
+      50% { transform: translateY(-4px); box-shadow: 0 18px 30px -5px rgba(22, 163, 74, 0.6); }
+    }
+    .wa-float { animation: floatPulse 2.8s ease-in-out infinite; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    #map-container { z-index: 10; }
+  </style>
+</head>
+<body class="antialiased selection:bg-yellow-200 selection:text-slate-950 overflow-x-hidden">
+
+  <!-- 1. Sticky Navbar: Nama Perusahaan & Nama Perumahan -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <a href="#beranda" class="flex items-center gap-2.5 min-w-0">
+        <div id="nav-logo-box" class="w-9 h-9 rounded-xl bg-accent text-slate-950 flex items-center justify-center font-extrabold text-sm shadow-sm shrink-0 overflow-hidden">
+          <span id="nav-logo-text">PP</span>
+          <img id="nav-logo-img" src="" alt="Logo" class="hidden w-full h-full object-contain bg-white p-0.5" />
+        </div>
+        <div class="leading-tight truncate">
+          <p id="nav-project-name" class="font-bold text-slate-900 text-sm sm:text-base truncate">Pelita Village</p>
+          <p id="nav-developer-name" class="text-[11px] font-bold text-accent tracking-wide truncate">PELITA PROPERTY</p>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
+        <a href="#keunggulan" class="hover:text-slate-900 transition-colors">Keunggulan</a>
+        <a href="#galeri" class="hover:text-slate-900 transition-colors">Galeri Unit</a>
+        <a href="#simulasi" class="hover:text-slate-900 transition-colors">Simulasi KPR</a>
+        <a href="#lokasi" class="hover:text-slate-900 transition-colors">Lokasi</a>
+        <a href="#spesifikasi" class="hover:text-slate-900 transition-colors">Legalitas</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button id="btn-nav-wa" type="button" class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-accent text-slate-950 text-sm font-bold shadow-sm transition-all active:scale-95">
+          <i data-lucide="message-circle" class="w-4 h-4"></i>
+          <span>Hubungi Marketing</span>
+        </button>
+        <button id="btn-mobile-menu" type="button" aria-label="Buka menu navigasi" class="md:hidden p-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Nav -->
+    <div id="mobile-menu" class="hidden md:hidden border-t border-slate-100 bg-white px-4 py-3 space-y-2 shadow-lg">
+      <a href="#keunggulan" class="mobile-nav-link block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">Keunggulan Promo</a>
+      <a href="#galeri" class="mobile-nav-link block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">Galeri Unit</a>
+      <a href="#simulasi" class="mobile-nav-link block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">Simulasi Cicilan KPR</a>
+      <a href="#lokasi" class="mobile-nav-link block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">Lokasi Strategis</a>
+      <a href="#spesifikasi" class="mobile-nav-link block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">Legalitas &amp; Spesifikasi</a>
+      <button id="btn-mobile-wa" type="button" class="w-full mt-2 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-accent text-slate-950 text-sm font-bold">
+        <i data-lucide="message-circle" class="w-4 h-4"></i>
+        <span>Hubungi Marketing</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 2. Automatic Portrait Banner Slideshow (Image / Video) -->
+  <section id="banner-slideshow" class="bg-slate-950 pt-5 pb-3 px-4 sm:px-6">
+    <div class="max-w-md mx-auto">
+      <div class="relative rounded-3xl overflow-hidden border border-white/15 shadow-2xl bg-slate-900" id="banner-stage">
+        <div class="relative aspect-[4/5] w-full bg-slate-950 overflow-hidden">
+          <div id="banner-slides-container" class="relative w-full h-full"></div>
+          <button id="btn-banner-prev" type="button" aria-label="Banner sebelumnya" class="absolute left-2.5 top-1/2 -translate-y-1/2 z-20 p-2 rounded-full bg-slate-950/60 hover:bg-slate-950/85 text-white backdrop-blur-xs transition-colors">
+            <i data-lucide="chevron-left" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+          </button>
+          <button id="btn-banner-next" type="button" aria-label="Banner berikutnya" class="absolute right-2.5 top-1/2 -translate-y-1/2 z-20 p-2 rounded-full bg-slate-950/60 hover:bg-slate-950/85 text-white backdrop-blur-xs transition-colors">
+            <i data-lucide="chevron-right" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+          </button>
+          <div id="banner-dots" class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-950/55 backdrop-blur-xs"></div>
+        </div>
+        <div id="banner-caption-bar" class="px-4 py-3 bg-slate-900/95 border-t border-white/10 text-center space-y-1">
+          <span id="banner-cap-tag" class="inline-block px-2.5 py-0.5 rounded-full bg-accent text-slate-950 text-[10px] font-extrabold uppercase tracking-wider">PROMO BULAN INI</span>
+          <h2 id="banner-cap-title" class="text-sm sm:text-base font-extrabold text-white leading-snug">Terima Kunci Cuma 81 Ribu — Promo All In!</h2>
+          <p id="banner-cap-sub" class="text-[11px] sm:text-xs text-slate-300 leading-snug line-clamp-2">Bebas biaya akad, notaris, pajak, meja dapur + sink, listrik &amp; PDAM terpasang.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Hero Headline Teks Section (Compact area below Portrait Banner) -->
+  <section id="beranda" class="relative overflow-hidden bg-slate-950 text-white">
+    <div class="absolute inset-0">
+      <img id="hero-bg-img" src="" alt="Pelita Village" class="w-full h-full object-cover opacity-15" />
+      <div class="absolute inset-0 bg-gradient-to-b from-slate-950 via-slate-900/95 to-yellow-950/75"></div>
+    </div>
+
+    <div class="relative max-w-2xl mx-auto px-4 sm:px-6 pt-5 pb-12 sm:pt-7 sm:pb-14 text-center space-y-4">
+      <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/10 border border-white/15 backdrop-blur-sm text-highlight text-xs font-semibold">
+        <span id="hero-badge">✨ Pelita Village — PELITA PROPERTY</span>
+      </div>
+
+      <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-[1.1]">
+        <span id="hero-headline-prefix" class="block text-white">Terima Kunci Cuma</span>
+        <span id="hero-headline-highlight" class="block text-highlight mt-0.5">81 Ribu!</span>
+      </h1>
+
+      <p id="hero-subtitle" class="text-xs sm:text-sm text-slate-200 leading-relaxed max-w-lg mx-auto">
+        Promo All In: Bebas biaya akad, notaris, pajak, hingga meja dapur. Anda hanya perlu siapkan 100 ribu sampai serah terima kunci.*
+      </p>
+
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-2.5 pt-1">
+        <button id="btn-hero-wa" type="button" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-accent text-slate-950 font-bold text-sm sm:text-base shadow-lg transition-all active:scale-95">
+          <i data-lucide="message-circle" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+          <span>Hubungi Marketing</span>
+        </button>
+        <a href="#simulasi" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/20 text-white font-semibold text-sm sm:text-base backdrop-blur-sm transition-all">
+          <i data-lucide="calculator" class="w-4 h-4 sm:w-5 sm:h-5 text-highlight"></i>
+          <span>Simulasi Cicilan</span>
+        </a>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 pt-3 border-t border-white/10 max-w-md mx-auto">
+        <div>
+          <p id="hero-stat-1" class="text-base sm:text-lg font-extrabold text-white">36/84</p>
+          <p class="text-[11px] text-slate-400">Tipe Rumah</p>
+        </div>
+        <div>
+          <p id="hero-stat-2" class="text-base sm:text-lg font-extrabold text-highlight">SHM</p>
+          <p class="text-[11px] text-slate-400">Legalitas Aman</p>
+        </div>
+        <div>
+          <p id="hero-stat-3" class="text-base sm:text-lg font-extrabold text-highlight">Ready</p>
+          <p class="text-[11px] text-slate-400">Siap Huni Cepat</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Promo Countdown Section -->
+  <section class="relative -mt-6 sm:-mt-8 z-20 px-4 sm:px-6">
+    <div class="max-w-4xl mx-auto rounded-3xl bg-white border border-slate-200 shadow-xl shadow-slate-900/5 p-6 sm:p-8 text-center">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-yellow-50 border border-yellow-200 text-yellow-800 text-xs font-bold uppercase tracking-wider mb-3">
+        <i data-lucide="flame" class="w-3.5 h-3.5"></i>
+        <span>Promo Terbatas</span>
+      </div>
+      <h2 id="cd-title" class="text-2xl sm:text-3xl font-extrabold text-slate-900">Promo Berakhir Dalam</h2>
+      <p id="cd-subtitle" class="text-sm sm:text-base text-slate-500 mt-1">Jangan Sampai Kelewatan!</p>
+
+      <div class="grid grid-cols-4 gap-2.5 sm:gap-4 max-w-xl mx-auto my-6">
+        <div class="rounded-2xl bg-slate-900 text-white py-3.5 sm:py-4 px-2 shadow-sm">
+          <div id="cd-days" class="text-2xl sm:text-4xl font-black tabular-nums text-highlight">01</div>
+          <div class="text-[11px] sm:text-xs font-semibold text-slate-300 mt-1 uppercase tracking-wide">Hari</div>
+        </div>
+        <div class="rounded-2xl bg-slate-900 text-white py-3.5 sm:py-4 px-2 shadow-sm">
+          <div id="cd-hours" class="text-2xl sm:text-4xl font-black tabular-nums text-highlight">23</div>
+          <div class="text-[11px] sm:text-xs font-semibold text-slate-300 mt-1 uppercase tracking-wide">Jam</div>
+        </div>
+        <div class="rounded-2xl bg-slate-900 text-white py-3.5 sm:py-4 px-2 shadow-sm">
+          <div id="cd-mins" class="text-2xl sm:text-4xl font-black tabular-nums text-highlight">59</div>
+          <div class="text-[11px] sm:text-xs font-semibold text-slate-300 mt-1 uppercase tracking-wide">Menit</div>
+        </div>
+        <div class="rounded-2xl bg-slate-900 text-white py-3.5 sm:py-4 px-2 shadow-sm">
+          <div id="cd-secs" class="text-2xl sm:text-4xl font-black tabular-nums text-highlight">55</div>
+          <div class="text-[11px] sm:text-xs font-semibold text-slate-300 mt-1 uppercase tracking-wide">Detik</div>
+        </div>
+      </div>
+
+      <button id="btn-promo-claim" type="button" class="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl bg-accent text-slate-950 font-extrabold text-sm sm:text-base shadow-md transition-all active:scale-95">
+        <i data-lucide="sparkles" class="w-4 h-4"></i>
+        <span>Ambil Promonya Sekarang</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- 5. Benefits Section (2 Columns Side-by-Side on Mobile) -->
+  <section id="keunggulan" class="py-16 sm:py-20 px-4 sm:px-6 bg-slate-50/70">
+    <div class="max-w-6xl mx-auto">
+      <div class="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
+        <span class="text-xs font-bold uppercase tracking-widest text-accent">Benefit Promo All In</span>
+        <h2 id="benefits-title" class="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-2">Apa Saja yang Anda Dapatkan?</h2>
+        <p id="benefits-subtitle" class="text-slate-600 text-sm sm:text-base mt-2.5">Semua kebutuhan utama sudah kami siapkan agar Anda bisa langsung menempati rumah dengan nyaman.</p>
+      </div>
+      <div id="benefits-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5"></div>
+    </div>
+  </section>
+
+  <!-- 6. Galeri Unit Carousel Section -->
+  <section id="galeri" class="py-16 sm:py-20 px-4 sm:px-6 bg-white">
+    <div class="max-w-6xl mx-auto">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-accent">Dokumentasi Kawasan</span>
+          <h2 id="gallery-title" class="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-1.5">Galeri Unit</h2>
+          <p class="text-slate-600 text-sm sm:text-base mt-1">Geser carousel atau klik foto untuk memperbesar detail bangunan dan fasilitas.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-gal-prev" type="button" aria-label="Foto sebelumnya" class="p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 transition-colors">
+            <i data-lucide="chevron-left" class="w-5 h-5"></i>
+          </button>
+          <button id="btn-gal-next" type="button" aria-label="Foto berikutnya" class="p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 transition-colors">
+            <i data-lucide="chevron-right" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="relative">
+        <div id="gallery-carousel" class="flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar pb-4" style="scroll-padding-left: 4px;"></div>
+      </div>
+
+      <div class="flex items-center justify-between gap-4 mt-3">
+        <div id="gallery-dots" class="flex items-center gap-1.5 flex-wrap"></div>
+        <span id="gallery-active-counter" class="text-xs font-bold text-slate-500 tabular-nums">1 / 8</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Simulasi Cicilan KPR Section (Manual Values Editable in CMS) -->
+  <section id="simulasi" class="py-16 sm:py-20 px-4 sm:px-6 bg-slate-900 text-white">
+    <div class="max-w-5xl mx-auto">
+      <div class="text-center max-w-2xl mx-auto mb-10">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-yellow-400/15 border border-yellow-400/35 text-yellow-300 text-xs font-bold uppercase tracking-wider">
+          <i data-lucide="landmark" class="w-3.5 h-3.5"></i>
+          KPR Subsidi FLPP
+        </span>
+        <h2 id="sim-heading" class="text-2xl sm:text-4xl font-extrabold mt-3">Simulasi Cicilan BTN</h2>
+        <p id="sim-subheading" class="text-slate-300 text-sm sm:text-base mt-2">Menggunakan standar simulasi resmi Bank BTN.</p>
+      </div>
+
+      <div class="rounded-3xl bg-white text-slate-900 p-6 sm:p-8 lg:p-10 shadow-2xl grid lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-6 space-y-6">
+          <div>
+            <label class="block text-sm font-bold text-slate-800 mb-3">Pilih Tenor</label>
+            <div class="grid grid-cols-3 gap-2.5" id="tenor-buttons">
+              <button type="button" data-tenor="10" class="tenor-btn py-3.5 px-3 rounded-2xl font-bold text-sm sm:text-base border-2 transition-all">10 Tahun</button>
+              <button type="button" data-tenor="15" class="tenor-btn py-3.5 px-3 rounded-2xl font-bold text-sm sm:text-base border-2 transition-all">15 Tahun</button>
+              <button type="button" data-tenor="20" class="tenor-btn py-3.5 px-3 rounded-2xl font-bold text-sm sm:text-base border-2 transition-all">20 Tahun</button>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-accent-soft border border-yellow-200 p-5">
+            <p class="font-bold text-slate-900 text-sm sm:text-base mb-3">🎁 Bonus Promo All In:</p>
+            <ul id="sim-bonus-list" class="space-y-2 text-sm text-slate-700 font-medium"></ul>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6">
+          <div class="rounded-3xl bg-slate-950 text-white p-6 sm:p-8 text-center space-y-4">
+            <p class="text-xs font-semibold uppercase tracking-widest text-slate-400">Estimasi Angsuran (<span id="sim-tenor-label">10 Tahun</span>)</p>
+            <div id="sim-amount" class="text-4xl sm:text-5xl font-black text-highlight tracking-tight tabular-nums">Rp 1.730.433</div>
+            <p id="sim-daily" class="text-xs sm:text-sm font-medium text-yellow-300 bg-yellow-400/15 inline-block px-3.5 py-1 rounded-full">Setara ≈ Rp 57.681 / hari</p>
+            <p id="sim-disclaimer" class="text-xs text-slate-400 italic">*estimasi dapat berubah sewaktu-waktu sesuai ketentuan bank penyalur KPR.</p>
+
+            <div class="pt-2">
+              <button id="btn-sim-wa" type="button" class="w-full inline-flex items-center justify-center gap-2 px-6 py-4 rounded-2xl bg-accent text-slate-950 font-bold text-base shadow-lg transition-all active:scale-95">
+                <i data-lucide="message-circle" class="w-5 h-5"></i>
+                <span>Hubungi Marketing</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. Lokasi Strategis Section -->
+  <section id="lokasi" class="py-16 sm:py-20 px-4 sm:px-6 bg-slate-50/70">
+    <div class="max-w-6xl mx-auto">
+      <div class="text-center max-w-2xl mx-auto mb-10">
+        <span class="text-xs font-bold uppercase tracking-widest text-accent">Akses Mudah &amp; Berkembang</span>
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-1.5">Lokasi Strategis</h2>
+        <p id="location-subtitle" class="text-slate-600 text-sm sm:text-base mt-2">Jln Solok Kemas km 16, Tanah Mas, Talang Kelapa, Banyuasin</p>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-6 items-stretch">
+        <div class="lg:col-span-7 rounded-3xl overflow-hidden border border-slate-200 shadow-sm bg-white">
+          <div id="map-container" class="w-full h-[340px] sm:h-[380px]"></div>
+        </div>
+
+        <div class="lg:col-span-5 flex flex-col justify-between bg-white rounded-3xl border border-slate-200 p-6 sm:p-7 shadow-sm space-y-6">
+          <div class="space-y-4">
+            <h3 class="font-bold text-lg text-slate-900">Keunggulan Akses Kawasan</h3>
+            <div class="space-y-3.5">
+              <div class="flex items-start gap-3">
+                <div class="w-9 h-9 rounded-xl bg-yellow-100 text-yellow-700 flex items-center justify-center shrink-0">
+                  <i data-lucide="map-pin" class="w-4 h-4"></i>
+                </div>
+                <div>
+                  <p id="loc-point-1-title" class="font-semibold text-sm text-slate-900">Akses Mudah Hanya 5 Menit Ke Jalan Utama</p>
+                  <p id="loc-point-1-desc" class="text-xs text-slate-500">Akses ke jalan utama hanya 5 menit.</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-3">
+                <div class="w-9 h-9 rounded-xl bg-yellow-100 text-yellow-700 flex items-center justify-center shrink-0">
+                  <i data-lucide="hospital" class="w-4 h-4"></i>
+                </div>
+                <div>
+                  <p id="loc-point-2-title" class="font-semibold text-sm text-slate-900">Dekat Fasilitas Kesehatan &amp; Layanan Publik</p>
+                  <p id="loc-point-2-desc" class="text-xs text-slate-500">Dekat menuju Kawasan Industri, Koramil, SPBU, Puskesmas, RSUD Sukajadi dan kantor kecamatan.</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-3">
+                <div class="w-9 h-9 rounded-xl bg-yellow-100 text-yellow-700 flex items-center justify-center shrink-0">
+                  <i data-lucide="trees" class="w-4 h-4"></i>
+                </div>
+                <div>
+                  <p id="loc-point-3-title" class="font-semibold text-sm text-slate-900">Fasilitas Cluster Lengkap</p>
+                  <p id="loc-point-3-desc" class="text-xs text-slate-500">Dilengkapi Musholla, Taman, dan One Gate System dengan Pagar Keliling.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-2 flex flex-col sm:flex-row gap-3">
+            <a id="loc-gmaps-link" href="https://www.google.com/maps/search/?api=1&query=Jln+Solok+Kemas+km16+Tanah+Mas+Talang+Kelapa+Banyuasin" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-800 text-sm font-semibold transition-colors">
+              <i data-lucide="navigation" class="w-4 h-4 text-accent"></i>
+              <span>Buka Google Maps</span>
+            </a>
+            <button id="btn-loc-survei" type="button" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-accent text-slate-950 text-sm font-bold transition-all active:scale-95">
+              <i data-lucide="calendar-check" class="w-4 h-4"></i>
+              <span>Jadwalkan Survei</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. Legalitas & Spesifikasi Section (2 Columns Side-by-Side on Mobile) -->
+  <section id="spesifikasi" class="py-16 sm:py-20 px-4 sm:px-6 bg-white">
+    <div class="max-w-5xl mx-auto">
+      <div class="text-center max-w-2xl mx-auto mb-10">
+        <span class="text-xs font-bold uppercase tracking-widest text-accent">Terpercaya &amp; Terjamin</span>
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-1.5">Legalitas &amp; Spesifikasi</h2>
+      </div>
+      <div id="specs-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5"></div>
+    </div>
+  </section>
+
+  <!-- 10. Final CTA Section -->
+  <section class="py-16 px-4 sm:px-6 bg-gradient-to-br from-slate-900 via-yellow-950/90 to-slate-950 text-white">
+    <div class="max-w-3xl mx-auto text-center space-y-5">
+      <h2 id="cta-title" class="text-3xl sm:text-4xl font-black tracking-tight">Siap Booking Unit?</h2>
+      <p id="cta-subtitle" class="text-base sm:text-lg text-slate-200">Tim marketing kami siap membantu Anda 24 jam.</p>
+      <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3.5">
+        <button id="btn-cta-wa" type="button" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-2xl bg-accent text-slate-950 font-bold text-base shadow-lg transition-all active:scale-95">
+          <i data-lucide="message-circle" class="w-5 h-5"></i>
+          <span>Hubungi Marketing</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Ad-Compliant Footer -->
+  <footer class="bg-slate-950 text-slate-400 border-t border-slate-800/80 py-10 px-4 sm:px-6">
+    <div class="max-w-6xl mx-auto space-y-6">
+      <div class="grid md:grid-cols-2 gap-6 text-xs leading-relaxed border-b border-slate-800 pb-6">
+        <div>
+          <p id="footer-company-title" class="font-bold text-white text-sm mb-1.5">PELITA PROPERTY — Pelita Village</p>
+          <p id="footer-office-address">Kantor Pemasaran: Palembang, Sumatera Selatan. Layanan informasi &amp; survei unit tersedia setiap hari sesuai jadwal janji temu.</p>
+        </div>
+        <div class="md:text-right">
+          <p class="text-[11px] text-slate-400">
+            Disclaimer Iklan: Seluruh informasi harga, promo, dan simulasi angsuran bersifat indikatif dan dapat berubah sewaktu-waktu mengikuti ketentuan developer serta persetujuan bank penyalur KPR. Situs ini tidak berafiliasi langsung dengan Meta/Facebook, TikTok, maupun Google.
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm">
+        <p id="footer-copy">© 2026 Pelita Village by PELITA PROPERTY.</p>
+        <div class="flex flex-wrap items-center justify-center gap-4 text-xs">
+          <button type="button" data-legal="privacy" class="btn-legal-modal hover:text-white transition-colors">Kebijakan Privasi</button>
+          <button type="button" data-legal="terms" class="btn-legal-modal hover:text-white transition-colors">Syarat &amp; Ketentuan</button>
+          <button id="btn-open-cms" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium transition-colors">
+            <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+            <span>Admin CMS</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating WhatsApp Button -->
+  <button id="btn-float-wa" type="button" class="wa-float fixed bottom-5 right-5 z-40 inline-flex items-center gap-2.5 px-5 py-3.5 rounded-full bg-green-600 hover:bg-green-500 text-white font-bold text-sm shadow-xl transition-colors">
+    <i data-lucide="message-circle" class="w-5 h-5"></i>
+    <span>Hubungi Marketing</span>
+  </button>
+
+  <!-- Cookie Consent Banner -->
+  <div id="cookie-banner" class="hidden fixed bottom-4 left-4 right-4 sm:right-auto sm:max-w-md z-40 rounded-2xl bg-slate-900/95 text-white p-4 shadow-2xl border border-slate-700/80 backdrop-blur-md">
+    <p class="text-xs text-slate-200 leading-relaxed">
+      Kami menggunakan cookie untuk meningkatkan pengalaman kunjungan dan analitik performa halaman.
+      <button type="button" data-legal="privacy" class="btn-legal-modal underline text-yellow-300 font-semibold ml-1">Pelajari Kebijakan Privasi</button>.
+    </p>
+    <div class="mt-3 flex items-center gap-2">
+      <button id="btn-cookie-accept" type="button" class="px-4 py-1.5 rounded-lg bg-accent text-slate-950 text-xs font-bold">Setuju</button>
+      <button id="btn-cookie-close" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs font-medium hover:bg-slate-700">Tutup</button>
+    </div>
+  </div>
+
+  <!-- Lightbox Modal -->
+  <div id="lightbox-modal" class="hidden fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-sm flex items-center justify-center p-4">
+    <button id="btn-lb-close" type="button" aria-label="Tutup galeri" class="absolute top-4 right-4 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white">
+      <i data-lucide="x" class="w-6 h-6"></i>
+    </button>
+    <button id="btn-lb-prev" type="button" aria-label="Sebelumnya" class="absolute left-3 sm:left-6 p-3 rounded-full bg-white/10 hover:bg-white/20 text-white">
+      <i data-lucide="chevron-left" class="w-6 h-6"></i>
+    </button>
+    <div class="max-w-4xl w-full text-center space-y-3">
+      <img id="lb-img" src="" alt="Preview Unit" class="max-h-[75vh] mx-auto rounded-2xl object-contain shadow-2xl" />
+      <p id="lb-caption" class="text-white font-semibold text-base"></p>
+    </div>
+    <button id="btn-lb-next" type="button" aria-label="Berikutnya" class="absolute right-3 sm:right-6 p-3 rounded-full bg-white/10 hover:bg-white/20 text-white">
+      <i data-lucide="chevron-right" class="w-6 h-6"></i>
+    </button>
+  </div>
+
+  <!-- Booking / Hubungi Marketing Modal -->
+  <div id="booking-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-200 relative">
+      <button id="btn-booking-close" type="button" aria-label="Tutup form" class="absolute top-4 right-4 p-2 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <div class="mb-5">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-yellow-100 text-yellow-800 text-xs font-bold">
+          <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+          Marketing 24 Jam
+        </span>
+        <h3 class="text-xl font-extrabold text-slate-900 mt-2">Booking &amp; Konsultasi Promo</h3>
+        <p class="text-xs sm:text-sm text-slate-500 mt-1">Isi data singkat di bawah ini untuk langsung terhubung ke WhatsApp tim marketing.</p>
+      </div>
+
+      <form id="booking-form" class="space-y-4">
+        <div>
+          <label for="bk-name" class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap</label>
+          <input id="bk-name" type="text" required placeholder="Nama Anda" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500" />
+        </div>
+        <div>
+          <label for="bk-phone" class="block text-xs font-semibold text-slate-700 mb-1">Nomor WhatsApp</label>
+          <input id="bk-phone" type="tel" required placeholder="08xxxxxxxxxx" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="bk-tenor" class="block text-xs font-semibold text-slate-700 mb-1">Pilihan Tenor</label>
+            <select id="bk-tenor" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-yellow-500">
+              <option value="10">10 Tahun</option>
+              <option value="15">15 Tahun</option>
+              <option value="20">20 Tahun</option>
+            </select>
+          </div>
+          <div>
+            <label for="bk-intent" class="block text-xs font-semibold text-slate-700 mb-1">Keperluan</label>
+            <select id="bk-intent" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-yellow-500">
+              <option value="Ambil Promo All In">Ambil Promo All In</option>
+              <option value="Jadwal Survei Lokasi">Jadwal Survei Lokasi</option>
+              <option value="Tanya Syarat KPR">Tanya Syarat KPR</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-green-600 hover:bg-green-500 text-white font-bold text-sm shadow-md transition-all active:scale-95">
+          <i data-lucide="send" class="w-4 h-4"></i>
+          <span>Kirim ke WhatsApp Marketing</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Legal Policy Modal -->
+  <div id="legal-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full max-h-[85vh] overflow-y-auto p-6 sm:p-7 shadow-2xl border border-slate-200 relative">
+      <button id="btn-legal-close" type="button" aria-label="Tutup" class="absolute top-4 right-4 p-2 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+      <h3 id="legal-modal-title" class="text-xl font-extrabold text-slate-900 mb-3">Kebijakan Privasi</h3>
+      <div id="legal-modal-body" class="text-xs sm:text-sm text-slate-600 space-y-3 leading-relaxed"></div>
+    </div>
+  </div>
+
+  <!-- CMS Login Modal (Clean: No Default/Example Credentials + Eye Preview + Trusted Device) -->
+  <div id="cms-login-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 sm:p-7 shadow-2xl border border-slate-200 relative">
+      <button id="btn-cms-login-close" type="button" aria-label="Tutup login" class="absolute top-4 right-4 p-2 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <div class="text-center mb-6">
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-slate-900 text-yellow-400 flex items-center justify-center mb-3 shadow-sm">
+          <i data-lucide="lock" class="w-6 h-6"></i>
+        </div>
+        <h3 class="text-xl font-extrabold text-slate-900">Login Admin CMS</h3>
+        <p class="text-xs text-slate-500 mt-1">Masuk untuk mengelola konten, media ringan, KPR, pixel, dan analitik.</p>
+      </div>
+
+      <form id="cms-login-form" class="space-y-4" autocomplete="off">
+        <div>
+          <label for="cms-user" class="block text-xs font-semibold text-slate-700 mb-1">Username</label>
+          <input id="cms-user" type="text" required placeholder="Masukkan username" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500" />
+        </div>
+        <div>
+          <label for="cms-pass" class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+          <div class="relative">
+            <input id="cms-pass" type="password" required placeholder="Masukkan password" class="w-full pl-3.5 pr-11 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500" />
+            <button id="btn-toggle-pass" type="button" aria-label="Tampilkan atau sembunyikan password" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100">
+              <i id="icon-pass-eye" data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+        <label class="flex items-start gap-2.5 cursor-pointer select-none pt-0.5">
+          <input id="cms-remember-device" type="checkbox" class="mt-0.5 w-4 h-4 rounded border-slate-300 text-yellow-500 focus:ring-yellow-500" />
+          <span class="text-xs text-slate-600 leading-snug">Simpan username &amp; password pada perangkat yang dipercaya</span>
+        </label>
+        <p id="cms-login-error" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2"></p>
+        <button type="submit" class="w-full py-3 rounded-xl bg-accent text-slate-950 font-extrabold text-sm shadow-sm transition-all active:scale-95">
+          Masuk ke CMS
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Full Admin CMS Dashboard Modal (Zero-Base64 Lightweight Architecture) -->
+  <div id="cms-dashboard" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-5">
+    <div class="bg-white rounded-3xl w-full max-w-5xl h-[92vh] shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
+      <!-- CMS Top Bar -->
+      <div class="px-4 sm:px-6 py-4 bg-slate-900 text-white flex items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-yellow-400 text-slate-950 flex items-center justify-center font-extrabold text-sm shrink-0">CMS</div>
+          <div class="truncate">
+            <h3 class="font-extrabold text-sm sm:text-base truncate">Panel Admin CMS — Ringan &amp; Siap Cloudflare Pages</h3>
+            <p class="text-[11px] text-slate-300 truncate">Tanpa Base64: pakai path assets/ atau URL Cloudflare R2 agar file &lt; 200 KB</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-cms-export" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-slate-950 text-xs font-extrabold transition-colors">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Export index.html</span>
+          </button>
+          <button id="btn-cms-logout" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold">Keluar</button>
+          <button id="btn-cms-close" type="button" aria-label="Tutup CMS" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- CMS Tabs -->
+      <div class="px-4 sm:px-6 py-2.5 bg-slate-100 border-b border-slate-200 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0" id="cms-tabs">
+        <button type="button" data-tab="brand" class="cms-tab px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap">🎨 Identitas &amp; Tema</button>
+        <button type="button" data-tab="hero" class="cms-tab px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap">✨ Hero, Banner &amp; Lokasi</button>
+        <button type="button" data-tab="benefits" class="cms-tab px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap">✅ Keunggulan &amp; Legalitas</button>
+        <button type="button" data-tab="gallery" class="cms-tab px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap">🖼️ Galeri Carousel</button>
+        <button type="button" data-tab="kpr" class="cms-tab px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap">🏦 KPR Manual</button>
+        <button type="button" data-tab="pixels" class="cms-tab px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap">📡 Pixel &amp; Iklan</button>
+        <button type="button" data-tab="analytics" class="cms-tab px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap">📊 Analitik &amp; Demografi</button>
+        <button type="button" data-tab="security" class="cms-tab px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap">🔐 Akun &amp; Publish</button>
+      </div>
+
+      <!-- CMS Body -->
+      <div class="flex-1 overflow-y-auto p-4 sm:p-6 bg-slate-50/50 space-y-6">
+
+        <!-- Asset Upload Reminder Banner (Shown whenever a local file is picked) -->
+        <div id="assets-reminder-banner" class="hidden rounded-2xl bg-amber-50 border border-amber-300 p-4 text-xs text-amber-950 flex items-start gap-3">
+          <i data-lucide="folder-up" class="w-5 h-5 text-amber-700 shrink-0 mt-0.5"></i>
+          <div class="space-y-1">
+            <p class="font-extrabold">Pengingat Deploy Folder <code class="px-1 py-0.5 bg-amber-200/70 rounded">assets/</code></p>
+            <p id="assets-reminder-text">File lokal tidak disematkan sebagai Base64 agar <code>index.html</code> tetap di bawah 200 KB. Pastikan Anda menyalin file tersebut ke dalam folder <code>assets/</code> sebelum upload ke Cloudflare Pages / GitHub.</p>
+          </div>
+        </div>
+
+        <!-- TAB 1: BRAND & THEME -->
+        <div id="tab-brand" class="cms-panel space-y-5">
+          <div class="grid sm:grid-cols-2 gap-4 bg-white p-5 rounded-2xl border border-slate-200">
+            <div>
+              <label for="ed-project" class="block text-xs font-bold text-slate-700 mb-1">Nama Perumahan / Produk</label>
+              <input id="ed-project" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label for="ed-developer" class="block text-xs font-bold text-slate-700 mb-1">Nama Perusahaan</label>
+              <input id="ed-developer" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label for="ed-logo-text" class="block text-xs font-bold text-slate-700 mb-1">Inisial Logo (jika tanpa gambar)</label>
+              <input id="ed-logo-text" type="text" maxlength="4" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label for="ed-logo-url" class="block text-xs font-bold text-slate-700 mb-1">URL / Path Logo (Default Eksternal / assets/)</label>
+              <div class="flex items-center gap-2">
+                <input id="ed-logo-url" type="text" placeholder="assets/logo.webp atau https://r2.../logo.webp" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+                <button id="btn-clear-logo" type="button" class="px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-600 hover:bg-slate-100 shrink-0">Hapus</button>
+              </div>
+            </div>
+            <div class="sm:col-span-2">
+              <label for="ed-logo-upload" class="block text-xs font-bold text-slate-700 mb-1">Pilih File Logo Lokal (Otomatis jadi <code class="text-yellow-800">assets/nama-file</code>)</label>
+              <input id="ed-logo-upload" type="file" accept="image/*" class="block w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-yellow-100 file:text-yellow-900" />
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-4 bg-white p-5 rounded-2xl border border-slate-200">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-2">Preset Tema Warna</label>
+              <div class="flex flex-wrap items-center gap-2.5" id="theme-swatches">
+                <button type="button" data-color="#eab308" data-dark="#ca8a04" class="w-9 h-9 rounded-full bg-yellow-500 ring-2 ring-offset-2 ring-yellow-500" title="Kuning Pelita"></button>
+                <button type="button" data-color="#059669" data-dark="#047857" class="w-9 h-9 rounded-full bg-emerald-600" title="Emerald"></button>
+                <button type="button" data-color="#2563eb" data-dark="#1d4ed8" class="w-9 h-9 rounded-full bg-blue-600" title="Biru BTN"></button>
+                <button type="button" data-color="#ea580c" data-dark="#c2410c" class="w-9 h-9 rounded-full bg-orange-600" title="Oranye Hangat"></button>
+                <button type="button" data-color="#dc2626" data-dark="#b91c1c" class="w-9 h-9 rounded-full bg-red-600" title="Merah Promo"></button>
+              </div>
+              <div class="mt-3 flex items-center gap-3">
+                <label for="ed-color-picker" class="text-xs font-semibold text-slate-600">Warna Kustom:</label>
+                <input id="ed-color-picker" type="color" value="#eab308" class="w-10 h-8 rounded cursor-pointer border border-slate-300" />
+              </div>
+            </div>
+            <div>
+              <label for="ed-font" class="block text-xs font-bold text-slate-700 mb-2">Pilihan Font Halaman</label>
+              <select id="ed-font" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                <option value="'Inter', system-ui, sans-serif">Inter (Modern &amp; Bersih)</option>
+                <option value="'Plus Jakarta Sans', system-ui, sans-serif">Plus Jakarta Sans (Elegan)</option>
+                <option value="'Poppins', system-ui, sans-serif">Poppins (Ramah &amp; Bulat)</option>
+                <option value="'Montserrat', system-ui, sans-serif">Montserrat (Tegas &amp; Properti)</option>
+                <option value="'Playfair Display', Georgia, serif">Playfair Display (Klasik Mewah)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: HERO, PORTRAIT BANNER & LOCATION -->
+        <div id="tab-hero" class="cms-panel hidden space-y-5">
+          <div class="grid sm:grid-cols-2 gap-4 bg-white p-5 rounded-2xl border border-slate-200">
+            <div class="sm:col-span-2">
+              <label for="ed-badge" class="block text-xs font-bold text-slate-700 mb-1">Badge Atas Hero</label>
+              <input id="ed-badge" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label for="ed-promo-prefix" class="block text-xs font-bold text-slate-700 mb-1">Headline Baris 1</label>
+              <input id="ed-promo-prefix" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label for="ed-promo-highlight" class="block text-xs font-bold text-slate-700 mb-1">Angka / Teks Promo Utama</label>
+              <input id="ed-promo-highlight" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div class="sm:col-span-2">
+              <label for="ed-subtitle" class="block text-xs font-bold text-slate-700 mb-1">Deskripsi Sub-headline Hero</label>
+              <textarea id="ed-subtitle" rows="2" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"></textarea>
+            </div>
+            <div>
+              <label for="ed-hero-url" class="block text-xs font-bold text-slate-700 mb-1">URL / Path Foto Utama Hero</label>
+              <input id="ed-hero-url" type="text" placeholder="assets/hero.webp atau URL Cloudflare R2" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label for="ed-hero-upload" class="block text-xs font-bold text-slate-700 mb-1">Pilih File Foto Hero Lokal (→ <code class="text-yellow-800">assets/</code>)</label>
+              <input id="ed-hero-upload" type="file" accept="image/*" class="block w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-yellow-100 file:text-yellow-900" />
+            </div>
+            <div>
+              <label for="ed-wa" class="block text-xs font-bold text-slate-700 mb-1">Nomor WhatsApp Marketing (Awali 62)</label>
+              <input id="ed-wa" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label for="ed-loc-address" class="block text-xs font-bold text-slate-700 mb-1">Alamat Lokasi Strategis</label>
+              <input id="ed-loc-address" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div class="sm:col-span-2">
+              <label for="ed-gmaps-url" class="block text-xs font-bold text-slate-700 mb-1">Link Google Maps (boleh link share / koordinat)</label>
+              <input id="ed-gmaps-url" type="text" placeholder="https://maps.app.goo.gl/... atau link Google Maps" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label for="ed-cta-title" class="block text-xs font-bold text-slate-700 mb-1">Judul CTA Penutup</label>
+              <input id="ed-cta-title" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label for="ed-cta-subtitle" class="block text-xs font-bold text-slate-700 mb-1">Subjudul CTA Penutup</label>
+              <input id="ed-cta-subtitle" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h4 class="font-bold text-slate-900 text-sm">Banner Portrait Slideshow (Gambar / Video — Tanpa Base64)</h4>
+                <p class="text-xs text-slate-500">Isi URL eksternal (misal <code>assets/banner-1.webp</code>, <code>assets/video1.mp4</code>, atau URL Cloudflare R2) atau pilih file lokal untuk otomatis diarahkan ke <code>assets/</code>.</p>
+              </div>
+              <button id="btn-add-banner" type="button" class="px-3 py-1.5 rounded-lg bg-yellow-100 hover:bg-yellow-200 text-yellow-900 text-xs font-bold">+ Tambah Banner</button>
+            </div>
+            <div id="cms-banners-list" class="grid sm:grid-cols-2 gap-3"></div>
+          </div>
+        </div>
+
+        <!-- TAB 3: BENEFITS & LEGALITAS -->
+        <div id="tab-benefits" class="cms-panel hidden space-y-5">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 space-y-3">
+            <h4 class="font-bold text-slate-900 text-sm">Kartu Legalitas &amp; Spesifikasi (2 Kolom di HP)</h4>
+            <div id="cms-specs-list" class="grid sm:grid-cols-2 gap-3"></div>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="font-bold text-slate-900 text-sm">Daftar Keunggulan Promo (2 Kolom di HP)</h4>
+              <button id="btn-add-benefit" type="button" class="px-3 py-1.5 rounded-lg bg-yellow-100 hover:bg-yellow-200 text-yellow-900 text-xs font-bold">+ Tambah Keunggulan</button>
+            </div>
+            <div id="cms-benefits-list" class="grid sm:grid-cols-2 gap-3"></div>
+          </div>
+        </div>
+
+        <!-- TAB 4: GALLERY CAROUSEL -->
+        <div id="tab-gallery" class="cms-panel hidden space-y-4">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h4 class="font-bold text-slate-900 text-sm">Kelola Foto Galeri Unit (URL Eksternal / Folder assets/)</h4>
+                <p class="text-xs text-slate-500">Masukkan path <code>assets/nama-foto.webp</code> atau URL Cloudflare R2. Memilih file lokal akan otomatis mengisi <code>assets/nama-file.ext</code>.</p>
+              </div>
+              <button id="btn-add-slide" type="button" class="px-3 py-1.5 rounded-lg bg-yellow-100 hover:bg-yellow-200 text-yellow-900 text-xs font-bold">+ Tambah Slide</button>
+            </div>
+            <div id="cms-gallery-list" class="grid sm:grid-cols-2 gap-4"></div>
+          </div>
+        </div>
+
+        <!-- TAB 5: MANUAL KPR INPUT -->
+        <div id="tab-kpr" class="cms-panel hidden space-y-5">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 space-y-4">
+            <div>
+              <h4 class="font-bold text-slate-900 text-sm">Input Manual Nilai Angsuran KPR</h4>
+              <p class="text-xs text-slate-500">Masukkan angka nominal angsuran per bulan (angka saja tanpa titik/Rp). Nilai harian otomatis dihitung (/30).</p>
+            </div>
+            <div class="grid sm:grid-cols-3 gap-4">
+              <div>
+                <label for="ed-kpr-10" class="block text-xs font-bold text-slate-700 mb-1">Angsuran Tenor 10 Tahun (Rp/bln)</label>
+                <input id="ed-kpr-10" type="number" min="0" step="1000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold" />
+              </div>
+              <div>
+                <label for="ed-kpr-15" class="block text-xs font-bold text-slate-700 mb-1">Angsuran Tenor 15 Tahun (Rp/bln)</label>
+                <input id="ed-kpr-15" type="number" min="0" step="1000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold" />
+              </div>
+              <div>
+                <label for="ed-kpr-20" class="block text-xs font-bold text-slate-700 mb-1">Angsuran Tenor 20 Tahun (Rp/bln)</label>
+                <input id="ed-kpr-20" type="number" min="0" step="1000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold" />
+              </div>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-4 pt-2">
+              <div>
+                <label for="ed-sim-heading" class="block text-xs font-bold text-slate-700 mb-1">Judul Simulasi KPR</label>
+                <input id="ed-sim-heading" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label for="ed-sim-subheading" class="block text-xs font-bold text-slate-700 mb-1">Subjudul Simulasi</label>
+                <input id="ed-sim-subheading" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div class="sm:col-span-2">
+                <label for="ed-sim-disclaimer" class="block text-xs font-bold text-slate-700 mb-1">Catatan Disclaimer KPR</label>
+                <input id="ed-sim-disclaimer" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div class="sm:col-span-2">
+                <label for="ed-sim-bonuses" class="block text-xs font-bold text-slate-700 mb-1">Daftar Bonus Promo All In (pisahkan per baris)</label>
+                <textarea id="ed-sim-bonuses" rows="4" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 6: PIXEL & AD COMPLIANCE -->
+        <div id="tab-pixels" class="cms-panel hidden space-y-5">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 space-y-4">
+            <div>
+              <h4 class="font-bold text-slate-900 text-sm">Integrasi Pixel Iklan (Facebook / IG, TikTok, Google Ads)</h4>
+              <p class="text-xs text-slate-500">Masukkan ID Pixel resmi Anda. Event PageView &amp; Lead otomatis terkirim saat halaman dipublikasikan.</p>
+            </div>
+            <div class="grid sm:grid-cols-3 gap-4">
+              <div>
+                <label for="ed-px-meta" class="block text-xs font-bold text-slate-700 mb-1">Meta Pixel ID (FB &amp; IG)</label>
+                <input id="ed-px-meta" type="text" placeholder="Contoh: 123456789012345" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label for="ed-px-tiktok" class="block text-xs font-bold text-slate-700 mb-1">TikTok Pixel ID</label>
+                <input id="ed-px-tiktok" type="text" placeholder="Contoh: CXXXXXXXXXXXXX" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label for="ed-px-google" class="block text-xs font-bold text-slate-700 mb-1">Google Tag / GA4 / Ads ID</label>
+                <input id="ed-px-google" type="text" placeholder="G-XXXX atau AW-XXXX" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+            </div>
+            <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-4 text-xs text-emerald-900 space-y-1.5">
+              <p class="font-bold">Status Kelayakan Iklan (Anti-Banned Checklist):</p>
+              <p>✅ Halaman dilengkapi Kebijakan Privasi, Syarat &amp; Ketentuan, dan Disclaimer KPR/Iklan di footer.</p>
+              <p>✅ Meta Tag SEO &amp; Open Graph (OG) terpasang rapi agar preview link iklan tampil profesional.</p>
+              <p>✅ Cookie Consent Banner aktif &amp; ukuran file super ringan (&lt; 200 KB) untuk loading instan di HP.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 7: ANALYTICS & DEMOGRAPHICS (CMS EXCLUSIVE) -->
+        <div id="tab-analytics" class="cms-panel hidden space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h4 class="font-bold text-slate-900 text-base">Analitik &amp; Demografi Pengunjung (Khusus Admin CMS)</h4>
+              <p class="text-xs text-slate-500">Data tercatat otomatis dari kunjungan, perangkat, sumber UTM iklan, zona waktu, dan klik WhatsApp.</p>
+            </div>
+            <button id="btn-reset-analytics" type="button" class="px-3.5 py-2 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold">
+              Reset Analitik ke 0
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="bg-white p-4 rounded-2xl border border-slate-200">
+              <p class="text-[11px] font-semibold text-slate-500 uppercase">Total Kunjungan</p>
+              <p id="an-views" class="text-2xl font-black text-slate-900 mt-1 tabular-nums">0</p>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200">
+              <p class="text-[11px] font-semibold text-slate-500 uppercase">Klik WA / Leads</p>
+              <p id="an-leads" class="text-2xl font-black text-green-600 mt-1 tabular-nums">0</p>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200">
+              <p class="text-[11px] font-semibold text-slate-500 uppercase">Cek Simulasi KPR</p>
+              <p id="an-kpr" class="text-2xl font-black text-yellow-600 mt-1 tabular-nums">0</p>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200">
+              <p class="text-[11px] font-semibold text-slate-500 uppercase">Konversi Lead</p>
+              <p id="an-conv" class="text-2xl font-black text-blue-600 mt-1 tabular-nums">0%</p>
+            </div>
+          </div>
+
+          <div class="grid md:grid-cols-3 gap-4">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 space-y-3">
+              <h5 class="font-bold text-xs uppercase tracking-wider text-slate-600">Perangkat Pengunjung</h5>
+              <div id="an-devices" class="space-y-2.5 text-xs"></div>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 space-y-3">
+              <h5 class="font-bold text-xs uppercase tracking-wider text-slate-600">Sumber Trafik (UTM Iklan)</h5>
+              <div id="an-sources" class="space-y-2.5 text-xs"></div>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 space-y-3">
+              <h5 class="font-bold text-xs uppercase tracking-wider text-slate-600">Wilayah / Zona Waktu</h5>
+              <div id="an-regions" class="space-y-2.5 text-xs"></div>
+            </div>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 space-y-3">
+            <h5 class="font-bold text-xs uppercase tracking-wider text-slate-600">Riwayat Lead &amp; Aktivitas Terbaru</h5>
+            <div id="an-logs" class="divide-y divide-slate-100 text-xs max-h-48 overflow-y-auto"></div>
+          </div>
+        </div>
+
+        <!-- TAB 8: SECURITY & PUBLISH (CLOUDFLARE PAGES READY) -->
+        <div id="tab-security" class="cms-panel hidden space-y-5">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 space-y-4">
+            <h4 class="font-bold text-slate-900 text-sm">Ubah Username &amp; Password Admin CMS</h4>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label for="ed-new-user" class="block text-xs font-bold text-slate-700 mb-1">Username Baru</label>
+                <input id="ed-new-user" type="text" placeholder="Kosongkan jika tidak diubah" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label for="ed-new-pass" class="block text-xs font-bold text-slate-700 mb-1">Password Baru</label>
+                <div class="relative">
+                  <input id="ed-new-pass" type="password" placeholder="Kosongkan jika tidak diubah" class="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-slate-300 text-sm" />
+                  <button id="btn-toggle-new-pass" type="button" aria-label="Tampilkan password baru" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-500 hover:text-slate-800">
+                    <i data-lucide="eye" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 space-y-3">
+            <h4 class="font-bold text-slate-900 text-sm">Daftar File Media di Folder <code>assets/</code> untuk Deploy</h4>
+            <p class="text-xs text-slate-500">Pastikan seluruh file lokal berikut ikut diunggah ke folder <code>assets/</code> di Cloudflare Pages / GitHub (file yang memakai URL <code>https://</code> dari R2/CDN tidak perlu dimasukkan ke folder ini):</p>
+            <ul id="cms-assets-checklist" class="text-xs font-mono bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1 text-slate-700"></ul>
+          </div>
+
+          <div class="bg-yellow-50 border border-yellow-200 p-5 rounded-2xl space-y-3">
+            <h4 class="font-bold text-slate-900 text-sm">Export <code>index.html</code> Ringan (&lt; 200 KB) Siap Cloudflare Pages</h4>
+            <p class="text-xs text-slate-700 leading-relaxed">
+              Karena semua media memakai path <code>assets/</code> atau URL Cloudflare R2 tanpa Base64, file <code>index.html</code> hasil export dijamin tetap ringan (sekitar 40–55 KB) dan tidak akan pernah terkena batas 25 MB Cloudflare Pages.
+            </p>
+            <div class="flex flex-wrap gap-2.5 pt-1">
+              <button id="btn-export-html-2" type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-accent text-slate-950 font-extrabold text-xs shadow-sm">
+                <i data-lucide="download" class="w-4 h-4"></i>
+                <span>Export index.html Siap Publish</span>
+              </button>
+              <button id="btn-forget-device" type="button" class="px-4 py-2.5 rounded-xl border border-red-200 bg-red-50 text-red-700 font-bold text-xs hover:bg-red-100">
+                Hapus Login Tersimpan di Perangkat Ini
+              </button>
+              <button id="btn-cms-reset-default" type="button" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 font-bold text-xs hover:bg-slate-50">
+                Reset Semua ke Default
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- CMS Bottom Action Bar -->
+      <div class="px-4 sm:px-6 py-3.5 bg-white border-t border-slate-200 flex items-center justify-between gap-3 shrink-0">
+        <p class="text-xs text-slate-500 hidden sm:block">Zero-Base64 Mode aktif • Ukuran file tetap ringan &lt; 200 KB.</p>
+        <div class="flex items-center gap-2.5 ml-auto">
+          <button id="btn-cms-save" type="button" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-accent text-slate-950 font-extrabold text-xs sm:text-sm shadow-sm active:scale-95">
+            <i data-lucide="save" class="w-4 h-4"></i>
+            <span>Simpan Semua Perubahan</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-slate-900 text-white text-xs sm:text-sm font-semibold shadow-xl border border-white/10 max-w-[90vw] text-center">
+    Tersimpan!
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'pelita_village_cms_lite_v4';
+      const ANALYTICS_KEY = 'pelita_village_analytics_v4';
+      const COOKIE_KEY = 'pelita_village_cookie_ok';
+      const TRUSTED_KEY = 'pelita_village_trusted_device_v4';
+
+      /* __DEFAULT_CONFIG_START__ */
+      const DEFAULT_CONFIG = {
+        authUser: 'adminpelita',
+        authPass: 'Pelita#2026',
+        projectName: 'Pelita Village',
+        developer: 'PELITA PROPERTY',
+        logoText: 'PP',
+        logoUrl: '',
+        badge: '✨ Pelita Village — PELITA PROPERTY',
+        headlinePrefix: 'Terima Kunci Cuma',
+        headlineHighlight: '81 Ribu!',
+        subtitle: 'Promo All In: Bebas biaya akad, notaris, pajak, hingga meja dapur. Anda hanya perlu siapkan 100 ribu sampai serah terima kunci.*',
+        whatsapp: '62881080503515',
+        accent: '#eab308',
+        accentDark: '#ca8a04',
+        fontFamily: "'Inter', system-ui, sans-serif",
+        heroImg: 'assets/hero.webp',
+        locationAddress: 'Jln. Solok Kemas km 16, Tanah Mas, Talang Kelapa, Banyuasi',
+        gmapsUrl: 'https://maps.app.goo.gl/xJiLxV8BQvwQTT5v7=Jln+Solok+Kemas+km16+Tanah+Mas+Talang+Kelapa+Banyuasin',
+        ctaTitle: 'Siap Booking Unit?',
+        ctaSubtitle: 'Tim marketing kami siap membantu Anda 24 jam.',
+        simHeading: 'Simulasi Cicilan BTN',
+        simSubheading: 'Menggunakan standar simulasi resmi Bank BTN.',
+        simDisclaimer: '*estimasi dapat berubah sewaktu-waktu sesuai ketentuan bank penyalur KPR.',
+        simBonuses: [
+          'Gratis Biaya Akad & Notaris',
+          'Gratis Angsuran Pertama',
+          'Gratis Meja Dapur Keramik',
+          'Sambungan PDAM & Listrik'
+        ],
+        kpr: { 10: 1730433, 15: 1290161, 20: 1076702 },
+        banners: [
+          {
+            mediaType: 'image',
+            tag: 'PROMO BULAN INI',
+            title: 'Terima Kunci Cuma 81 Ribu — Promo All In!',
+            sub: 'Bebas biaya akad, notaris, pajak, meja dapur + sink, listrik & PDAM terpasang.',
+            src: 'assets/banner-1.webp'
+          },
+          {
+            mediaType: 'image',
+            tag: 'KAWASAN ASRI & RAPI',
+            title: 'Jalan Cor Beton Lebar + Musholla & Taman Bermain',
+            sub: 'Lingkungan cluster nyaman untuk keluarga muda di Palembang.',
+            src: 'assets/banner-2.webp'
+          },
+          {
+            mediaType: 'image',
+            tag: 'LEGALITAS AMAN',
+            title: 'Sertifikat SHM & Izin PBG/IMB Lengkap',
+            sub: 'Unit Ready Stock tipe 36/84, proses KPR dibantu sampai serah terima kunci.',
+            src: 'assets/banner-3.webp'
+          }
+        ],
+        pixels: { meta: '', tiktok: '', google: '' },
+        specs: [
+          { icon: 'shield-check', label: 'Legalitas Tanah', value: 'SHM', sub: 'Sertifikat Hak Milik' },
+          { icon: 'file-check-2', label: 'Izin Bangunan', value: 'PBG / IMB', sub: 'Izin PBG/IMB Lengkap' },
+          { icon: 'home', label: 'Tipe Rumah', value: '36/84', sub: '2 Kamar Tidur • LT 84 m²' },
+          { icon: 'building-2', label: 'Developer', value: 'PELITA PROPERTY', sub: 'Hunian Terpercaya' }
+        ],
+        benefits: [
+          { emoji: '📝', title: 'Gratis Biaya Akad', desc: 'Bebas biaya proses akad kredit bank.' },
+          { emoji: '📑', title: 'Gratis Notaris & Pajak', desc: 'Legalitas beres tanpa biaya tambahan.' },
+          { emoji: '🎁', title: 'Gratis Angsuran 1x', desc: 'Ringan di awal, langsung dapat subsidi angsuran pertama.' },
+          { emoji: '🍽️', title: 'Meja Dapur + Sink', desc: 'Dapur rapi sudah dilengkapi meja & kitchen sink.' },
+          { emoji: '💡', title: 'Listrik Terpasang', desc: 'Sambungan listrik PLN aktif dan siap pakai.' },
+          { emoji: '🚰', title: 'PDAM Terpasang', desc: 'Air bersih PDAM mengalir lancar ke dalam rumah.' },
+          { emoji: '🏡', title: 'Siap Huni Cepat (Ready Stock)', desc: 'Unit tersedia siap survei dan serah terima cepat.' },
+          { emoji: '🔑', title: 'Dibantu Sampai Serah Terima', desc: 'Tim marketing mendampingi dari pemberkasan hingga kunci di tangan.' }
+        ],
+        gallery: [
+          { title: 'Tampak Depan', desc: 'Desain rumah minimalis modern tipe 36/84 siap huni dengan carport beton.', src: 'assets/galeri-tampak-depan.webp' },
+          { title: 'Tampak Unit Hook', desc: 'Pilihan unit sudut (hook) dengan kelebihan lahan samping yang luas dan asri.', src: 'assets/galeri-unit-hook.webp' },
+          { title: 'Ruang Utama', desc: 'Ruang tamu lega dengan pencahayaan alami dan plafon tinggi yang sejuk.', src: 'assets/galeri-ruang-utama.webp' },
+          { title: 'Dapur', desc: 'Sudah termasuk meja dapur keramik + kitchen sink stainless steel.', src: 'assets/galeri-dapur.webp' },
+          { title: 'Drone View', desc: 'Tampak udara kawasan perumahan tertata rapi dengan jalan cor beton lebar.', src: 'assets/galeri-drone-view.webp' },
+          { title: 'Musholla', desc: 'Fasilitas tempat ibadah musholla nyaman di dalam lingkungan cluster.', src: 'assets/galeri-musholla.webp' },
+          { title: 'Taman Bermain', desc: 'Area taman hijau dan wahana bermain anak yang aman untuk keluarga.', src: 'assets/galeri-taman-bermain.webp' },
+          { title: 'Lapangan Badminton', desc: 'Sarana olahraga lapangan badminton terbuka untuk aktivitas warga.', src: 'assets/galeri-badminton.webp' }
+        ]
+      };
+      /* __DEFAULT_CONFIG_END__ */
+
+      function cloneDeep(obj) { return JSON.parse(JSON.stringify(obj)); }
+
+      // Session-only local objectURL map so user gets live preview without saving Base64 into HTML
+      const localPreviewMap = {};
+
+      let config = cloneDeep(DEFAULT_CONFIG);
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) config = Object.assign(cloneDeep(DEFAULT_CONFIG), JSON.parse(saved));
+      } catch (e) {}
+
+      let analytics = {
+        views: 0,
+        leads: 0,
+        kprClicks: 0,
+        devices: { Mobile: 0, Desktop: 0, Tablet: 0 },
+        sources: { 'Facebook / IG': 0, 'TikTok': 0, 'Google Ads': 0, 'Direct / Organik': 0 },
+        regions: {},
+        logs: []
+      };
+      try {
+        const savedAn = localStorage.getItem(ANALYTICS_KEY);
+        if (savedAn) analytics = Object.assign(analytics, JSON.parse(savedAn));
+      } catch (e) {}
+
+      let state = {
+        activeTenor: 10,
+        galleryIndex: 0,
+        bannerIndex: 0,
+        bannerTimerId: null,
+        bannerPaused: false,
+        mapInstance: null,
+        mapMarker: null,
+        countdownSeconds: (1 * 86400) + (23 * 3600) + (59 * 60) + 55,
+        timerId: null,
+        cmsAuthed: false,
+        activeCmsTab: 'brand'
+      };
+
+      // Clean inline SVG fallback (tiny, zero-weight) when relative assets/*.webp are not yet uploaded in preview
+      function makeSvgFallback(label, sub) {
+        const rawLabel = String(label || 'Pelita Village').replace(/[<>&"']/g, '');
+        const safeLabel = rawLabel.length > 22 ? rawLabel.slice(0, 21) + '…' : rawLabel;
+        const safeSub = String(sub || 'assets/').replace(/[<>&"']/g, '');
+        const svg =
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">' +
+          '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
+          '<stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#422006"/></linearGradient></defs>' +
+          '<rect width="600" height="600" fill="url(#g)"/>' +
+          '<rect x="210" y="205" width="180" height="115" rx="14" fill="#eab308" fill-opacity="0.18" stroke="#facc15" stroke-width="3"/>' +
+          '<polygon points="195,215 300,145 405,215" fill="#facc15" fill-opacity="0.88"/>' +
+          '<rect x="280" y="258" width="40" height="62" rx="5" fill="#facc15" fill-opacity="0.75"/>' +
+          '<text x="300" y="375" text-anchor="middle" fill="#ffffff" font-family="Inter,sans-serif" font-size="22" font-weight="800">' + safeLabel + '</text>' +
+          '<text x="300" y="410" text-anchor="middle" fill="#fde047" font-family="monospace" font-size="14">' + safeSub + '</text>' +
+          '</svg>';
+        return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+      }
+
+      function resolveMediaSrc(path) {
+        const p = (path || '').trim();
+        if (!p) return '';
+        return localPreviewMap[p] || p;
+      }
+
+      function toAssetPath(file) {
+        const clean = (file && file.name ? file.name : 'media.webp').trim().replace(/\s+/g, '-');
+        const path = 'assets/' + clean;
+        try { localPreviewMap[path] = URL.createObjectURL(file); } catch (e) {}
+        return path;
+      }
+
+      function showAssetsReminder(assetPath) {
+        const box = document.getElementById('assets-reminder-banner');
+        const txt = document.getElementById('assets-reminder-text');
+        if (box && txt) {
+          txt.innerHTML = 'Path diatur ke <code class="px-1 py-0.5 bg-amber-200/70 rounded font-bold">' + assetPath.replace(/</g, '&lt;') + '</code>. Jangan lupa salin/unggah file tersebut ke dalam folder <code>assets/</code> saat deploy ke Cloudflare Pages atau GitHub!';
+          box.classList.remove('hidden');
+          if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+        showToast('Path diset ke ' + assetPath + ' — unggah file ke folder assets/ saat deploy!');
+      }
+
+      function saveAnalytics() {
+        try { localStorage.setItem(ANALYTICS_KEY, JSON.stringify(analytics)); } catch (e) {}
+      }
+
+      function detectVisitorInfo() {
+        const ua = navigator.userAgent || '';
+        let device = 'Desktop';
+        if (/iPad|Tablet|PlayBook/i.test(ua)) device = 'Tablet';
+        else if (/Mobi|Android|iPhone/i.test(ua)) device = 'Mobile';
+
+        const params = new URLSearchParams(window.location.search || '');
+        const utm = (params.get('utm_source') || document.referrer || '').toLowerCase();
+        let source = 'Direct / Organik';
+        if (utm.includes('fb') || utm.includes('facebook') || utm.includes('ig') || utm.includes('instagram')) source = 'Facebook / IG';
+        else if (utm.includes('tiktok') || utm.includes('tt')) source = 'TikTok';
+        else if (utm.includes('google') || utm.includes('gclid')) source = 'Google Ads';
+
+        let tz = 'WIB (Indonesia Barat)';
+        try {
+          const z = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+          if (z.includes('Makassar') || z.includes('Singapore')) tz = 'WITA (Indonesia Tengah)';
+          else if (z.includes('Jayapura')) tz = 'WIT (Indonesia Timur)';
+          else if (z && !z.includes('Jakarta')) tz = z;
+        } catch (e) {}
+
+        return { device, source, tz };
+      }
+
+      function recordVisit() {
+        const info = detectVisitorInfo();
+        analytics.views += 1;
+        analytics.devices[info.device] = (analytics.devices[info.device] || 0) + 1;
+        analytics.sources[info.source] = (analytics.sources[info.source] || 0) + 1;
+        analytics.regions[info.tz] = (analytics.regions[info.tz] || 0) + 1;
+        analytics.logs.unshift({
+          time: new Date().toLocaleString('id-ID', { hour12: false }),
+          event: 'Kunjungan Halaman',
+          detail: info.device + ' • ' + info.source + ' • ' + info.tz
+        });
+        analytics.logs = analytics.logs.slice(0, 30);
+        saveAnalytics();
+      }
+
+      function recordLead(label) {
+        analytics.leads += 1;
+        analytics.logs.unshift({
+          time: new Date().toLocaleString('id-ID', { hour12: false }),
+          event: 'Lead / Klik WhatsApp',
+          detail: label
+        });
+        analytics.logs = analytics.logs.slice(0, 30);
+        saveAnalytics();
+        firePixelEvent('Lead', { content_name: config.projectName, label: label });
+      }
+
+      function initPixels() {
+        const px = config.pixels || {};
+        if (px.meta && !window.__metaPixelLoaded) {
+          window.__metaPixelLoaded = true;
+          try {
+            !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+            n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+            n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+            t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+            window.fbq('init', px.meta);
+            window.fbq('track', 'PageView');
+          } catch (e) {}
+        }
+        if (px.tiktok && !window.__ttPixelLoaded) {
+          window.__ttPixelLoaded = true;
+          try {
+            !function (w, d, t) {
+              w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=['page','track','identify','instances','debug','on','off','once','ready','alias','group','enableCookie','disableCookie'];
+              ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};
+              for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);
+              ttq.load=function(e){var n='https://analytics.tiktok.com/i18n/pixel/events.js';var s=d.createElement('script');s.async=!0;s.src=n+'?sdkid='+e+'&lib='+t;var a=d.getElementsByTagName('script')[0];a.parentNode.insertBefore(s,a)};
+              ttq.load(px.tiktok);ttq.page();
+            }(window, document, 'ttq');
+          } catch (e) {}
+        }
+        if (px.google && !window.__gaLoaded) {
+          window.__gaLoaded = true;
+          try {
+            const s = document.createElement('script');
+            s.async = true;
+            s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(px.google);
+            document.head.appendChild(s);
+            window.dataLayer = window.dataLayer || [];
+            window.gtag = function(){ window.dataLayer.push(arguments); };
+            window.gtag('js', new Date());
+            window.gtag('config', px.google);
+          } catch (e) {}
+        }
+      }
+
+      function firePixelEvent(eventName, payload) {
+        try { if (typeof window.fbq === 'function') window.fbq('track', eventName, payload || {}); } catch (e) {}
+        try { if (window.ttq && typeof window.ttq.track === 'function') window.ttq.track(eventName, payload || {}); } catch (e) {}
+        try { if (typeof window.gtag === 'function') window.gtag('event', eventName, payload || {}); } catch (e) {}
+      }
+
+      function formatRupiah(num) {
+        const n = Number(num) || 0;
+        return 'Rp ' + Math.round(n).toLocaleString('id-ID');
+      }
+
+      function darkenHex(hex, factor) {
+        const h = (hex || '#eab308').replace('#', '');
+        if (h.length !== 6) return '#ca8a04';
+        const r = Math.max(0, Math.floor(parseInt(h.slice(0, 2), 16) * factor));
+        const g = Math.max(0, Math.floor(parseInt(h.slice(2, 4), 16) * factor));
+        const b = Math.max(0, Math.floor(parseInt(h.slice(4, 6), 16) * factor));
+        return '#' + [r, g, b].map((x) => x.toString(16).padStart(2, '0')).join('');
+      }
+
+      function showToast(msg) {
+        const t = document.getElementById('toast');
+        if (!t) return;
+        t.textContent = msg;
+        t.classList.remove('hidden');
+        setTimeout(() => t.classList.add('hidden'), 3400);
+      }
+
+      function normalizeMapsUrl(raw) {
+        const str = (raw || '').trim();
+        if (!str) return 'https://www.google.com/maps/search/?api=1&query=Sematang+Borang+Jembatan+1+Palembang';
+        const urlMatch = str.match(/https?:\/\/[^\s"'<>]+/i);
+        if (urlMatch) return urlMatch[0];
+        if (/^(www\.)?(google\.com\/maps|maps\.google\.com|maps\.app\.goo\.gl|goo\.gl\/maps)/i.test(str)) {
+          return 'https://' + str;
+        }
+        return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(str);
+      }
+
+      function extractCoordsFromMapsUrl(raw) {
+        const str = (raw || '').trim();
+        const m1 = str.match(/@(-?\d+\.\d+),\s*(-?\d+\.\d+)/);
+        if (m1) return [parseFloat(m1[1]), parseFloat(m1[2])];
+        const m2 = str.match(/[?&](?:q|query|ll)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/);
+        if (m2) return [parseFloat(m2[1]), parseFloat(m2[2])];
+        const m3 = str.match(/^\s*(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)\s*$/);
+        if (m3) return [parseFloat(m3[1]), parseFloat(m3[2])];
+        return null;
+      }
+
+      function attachImgFallback(imgEl, label, pathHint) {
+        if (!imgEl) return;
+        imgEl.onerror = function () {
+          imgEl.onerror = null;
+          imgEl.src = makeSvgFallback(label, pathHint);
+        };
+      }
+
+      function renderBanners() {
+        const list = config.banners || [];
+        const container = document.getElementById('banner-slides-container');
+        const dotsEl = document.getElementById('banner-dots');
+        const section = document.getElementById('banner-slideshow');
+        if (!container || !dotsEl || !section) return;
+        if (!list.length) {
+          section.classList.add('hidden');
+          return;
+        }
+        section.classList.remove('hidden');
+        if (state.bannerIndex >= list.length) state.bannerIndex = 0;
+
+        container.innerHTML = '';
+        list.forEach((b, idx) => {
+          const active = idx === state.bannerIndex;
+          const slide = document.createElement('div');
+          slide.setAttribute('data-banner-slide', String(idx));
+          slide.className = 'absolute inset-0 transition-opacity duration-700 ' + (active ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none');
+          const resolved = resolveMediaSrc(b.src);
+          const isVid = b.mediaType === 'video' || /\.(mp4|webm|ogg)(\?|$)/i.test(b.src || '');
+          if (isVid) {
+            const vid = document.createElement('video');
+            vid.src = resolved;
+            vid.className = 'w-full h-full object-cover';
+            vid.autoplay = true;
+            vid.muted = true;
+            vid.loop = true;
+            vid.playsInline = true;
+            vid.controls = true;
+            slide.appendChild(vid);
+          } else {
+            const img = document.createElement('img');
+            img.src = resolved;
+            img.alt = b.title || 'Banner';
+            img.className = 'w-full h-full object-cover';
+            attachImgFallback(img, b.title || config.projectName, b.src || 'assets/banner.webp');
+            slide.appendChild(img);
+          }
+          container.appendChild(slide);
+        });
+
+        const cur = list[state.bannerIndex] || {};
+        const capTag = document.getElementById('banner-cap-tag');
+        const capTitle = document.getElementById('banner-cap-title');
+        const capSub = document.getElementById('banner-cap-sub');
+        if (capTag) capTag.textContent = cur.tag || 'PROMO';
+        if (capTitle) capTitle.textContent = cur.title || '';
+        if (capSub) capSub.textContent = cur.sub || '';
+
+        dotsEl.innerHTML = '';
+        list.forEach((_, idx) => {
+          const active = idx === state.bannerIndex;
+          const dot = document.createElement('button');
+          dot.type = 'button';
+          dot.setAttribute('aria-label', 'Banner ' + (idx + 1));
+          dot.className = 'h-2 rounded-full transition-all ' + (active ? 'w-6 bg-yellow-400' : 'w-2 bg-white/50 hover:bg-white');
+          dot.addEventListener('click', () => {
+            state.bannerIndex = idx;
+            renderBanners();
+          });
+          dotsEl.appendChild(dot);
+        });
+      }
+
+      function startBannerAutoplay() {
+        if (state.bannerTimerId) clearInterval(state.bannerTimerId);
+        state.bannerTimerId = setInterval(() => {
+          const len = (config.banners || []).length;
+          if (!state.bannerPaused && len > 1) {
+            state.bannerIndex = (state.bannerIndex + 1) % len;
+            renderBanners();
+          }
+        }, 4500);
+      }
+
+      function applyConfig() {
+        document.title = config.projectName + ' - ' + config.developer;
+        document.documentElement.style.setProperty('--accent', config.accent);
+        document.documentElement.style.setProperty('--accent-dark', config.accentDark || darkenHex(config.accent, 0.85));
+        document.documentElement.style.setProperty('--highlight', config.accent);
+        document.documentElement.style.setProperty('--font-main', config.fontFamily || "'Inter', system-ui, sans-serif");
+
+        document.getElementById('nav-project-name').textContent = config.projectName;
+        document.getElementById('nav-developer-name').textContent = config.developer;
+
+        const logoImg = document.getElementById('nav-logo-img');
+        const logoText = document.getElementById('nav-logo-text');
+        if (config.logoUrl) {
+          logoImg.src = resolveMediaSrc(config.logoUrl);
+          logoImg.onerror = function () {
+            logoImg.classList.add('hidden');
+            logoText.classList.remove('hidden');
+          };
+          logoImg.classList.remove('hidden');
+          logoText.classList.add('hidden');
+        } else {
+          logoImg.classList.add('hidden');
+          logoText.classList.remove('hidden');
+          logoText.textContent = config.logoText || 'PP';
+        }
+
+        document.getElementById('hero-badge').textContent = config.badge;
+        document.getElementById('hero-headline-prefix').textContent = config.headlinePrefix;
+        document.getElementById('hero-headline-highlight').textContent = config.headlineHighlight;
+        document.getElementById('hero-subtitle').textContent = config.subtitle;
+
+        const heroBg = document.getElementById('hero-bg-img');
+        if (heroBg) {
+          heroBg.src = resolveMediaSrc(config.heroImg);
+          attachImgFallback(heroBg, config.projectName, config.heroImg || 'assets/hero.webp');
+        }
+
+        document.getElementById('sim-heading').textContent = config.simHeading;
+        document.getElementById('sim-subheading').textContent = config.simSubheading;
+        document.getElementById('sim-disclaimer').textContent = config.simDisclaimer;
+
+        const bonusList = document.getElementById('sim-bonus-list');
+        bonusList.innerHTML = (config.simBonuses || []).map((b) =>
+          '<li class="flex items-center gap-2"><span>✅</span><span>' + b.replace(/</g, '&lt;') + '</span></li>'
+        ).join('');
+
+        document.getElementById('location-subtitle').textContent = config.locationAddress;
+        const safeMapsUrl = normalizeMapsUrl(config.gmapsUrl);
+        document.getElementById('loc-gmaps-link').href = safeMapsUrl;
+        if (state.mapInstance && state.mapMarker) {
+          const coords = extractCoordsFromMapsUrl(config.gmapsUrl);
+          if (coords) {
+            state.mapInstance.setView(coords, 15);
+            state.mapMarker.setLatLng(coords);
+          }
+          state.mapMarker.setPopupContent(
+            '<strong>' + config.projectName + ' — ' + config.developer + '</strong><br/>' +
+            config.locationAddress + '<br/>' +
+            '<a href="' + safeMapsUrl + '" target="_blank" rel="noopener noreferrer" style="color:#ca8a04;font-weight:700;text-decoration:underline;">Buka di Google Maps →</a>'
+          );
+        }
+
+        document.getElementById('cta-title').textContent = config.ctaTitle;
+        document.getElementById('cta-subtitle').textContent = config.ctaSubtitle;
+        document.getElementById('footer-company-title').textContent = config.developer + ' — ' + config.projectName;
+        document.getElementById('footer-copy').textContent = '© 2026 ' + config.projectName + ' by ' + config.developer + '.';
+
+        renderBanners();
+        renderBenefits();
+        renderSpecs();
+        renderGallery();
+        renderSimulator();
+        initPixels();
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+      }
+
+      function renderBenefits() {
+        const grid = document.getElementById('benefits-grid');
+        if (!grid) return;
+        grid.innerHTML = (config.benefits || []).map((b) =>
+          '<div class="group bg-white rounded-2xl p-4 sm:p-6 border border-slate-200/80 shadow-sm hover:shadow-md hover:border-yellow-400 transition-all">' +
+            '<div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-yellow-50 flex items-center justify-center text-2xl mb-3 sm:mb-4 group-hover:scale-105 transition-transform">' + (b.emoji || '✨') + '</div>' +
+            '<h3 class="font-bold text-slate-900 text-sm sm:text-base">' + (b.title || '').replace(/</g, '&lt;') + '</h3>' +
+            '<p class="text-[11px] sm:text-xs text-slate-500 mt-1">' + (b.desc || '').replace(/</g, '&lt;') + '</p>' +
+          '</div>'
+        ).join('');
+      }
+
+      function renderSpecs() {
+        const grid = document.getElementById('specs-grid');
+        if (!grid) return;
+        grid.innerHTML = (config.specs || []).map((sp) =>
+          '<div class="rounded-2xl border border-slate-200 bg-yellow-50/40 p-4 sm:p-6 text-center hover:border-yellow-400 transition-colors">' +
+            '<div class="w-11 h-11 sm:w-12 sm:h-12 mx-auto rounded-2xl bg-yellow-400/20 border border-yellow-300/60 flex items-center justify-center text-yellow-700 mb-3 sm:mb-4 shadow-sm">' +
+              '<i data-lucide="' + (sp.icon || 'shield-check') + '" class="w-5 h-5 sm:w-6 sm:h-6"></i>' +
+            '</div>' +
+            '<p class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-500">' + (sp.label || '').replace(/</g, '&lt;') + '</p>' +
+            '<p class="text-base sm:text-lg font-extrabold text-slate-900 mt-1">' + (sp.value || '').replace(/</g, '&lt;') + '</p>' +
+            '<p class="text-[11px] sm:text-xs text-slate-500 mt-1">' + (sp.sub || '').replace(/</g, '&lt;') + '</p>' +
+          '</div>'
+        ).join('');
+      }
+
+      function renderGallery() {
+        const items = config.gallery || [];
+        if (state.galleryIndex >= items.length) state.galleryIndex = 0;
+        const track = document.getElementById('gallery-carousel');
+        const dotsEl = document.getElementById('gallery-dots');
+        const counterEl = document.getElementById('gallery-active-counter');
+        if (!track || !dotsEl) return;
+
+        track.innerHTML = '';
+        dotsEl.innerHTML = '';
+
+        items.forEach((g, idx) => {
+          const active = idx === state.galleryIndex;
+          const card = document.createElement('div');
+          card.className = 'snap-start shrink-0 w-[82%] sm:w-[48%] lg:w-[32%] rounded-2xl overflow-hidden bg-white border-2 transition-all cursor-pointer shadow-sm hover:shadow-md ' +
+            (active ? 'border-yellow-500 ring-2 ring-yellow-200' : 'border-slate-200 hover:border-yellow-300');
+          card.setAttribute('data-slide-idx', String(idx));
+
+          const mediaWrap = document.createElement('div');
+          mediaWrap.className = 'relative aspect-[4/3] bg-slate-900 overflow-hidden';
+          const img = document.createElement('img');
+          img.src = resolveMediaSrc(g.src);
+          img.alt = g.title || 'Galeri Unit';
+          img.className = 'w-full h-full object-cover transition-transform duration-500 hover:scale-105';
+          attachImgFallback(img, g.title || 'Galeri Unit', g.src || 'assets/galeri.webp');
+          mediaWrap.appendChild(img);
+
+          const badge = document.createElement('span');
+          badge.className = 'absolute top-3 left-3 px-2.5 py-1 rounded-full bg-slate-950/75 text-yellow-300 text-[11px] font-bold';
+          badge.textContent = (idx + 1) + ' / ' + items.length;
+          mediaWrap.appendChild(badge);
+
+          const zoomTag = document.createElement('span');
+          zoomTag.className = 'absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-white/90 text-slate-900 text-[11px] font-bold shadow-xs';
+          zoomTag.textContent = 'Perbesar';
+          mediaWrap.appendChild(zoomTag);
+
+          const body = document.createElement('div');
+          body.className = 'p-4';
+          body.innerHTML =
+            '<h3 class="font-bold text-slate-900 text-base">' + (g.title || '').replace(/</g, '&lt;') + '</h3>' +
+            '<p class="text-xs text-slate-500 mt-1">' + (g.desc || '').replace(/</g, '&lt;') + '</p>';
+
+          card.appendChild(mediaWrap);
+          card.appendChild(body);
+          card.addEventListener('click', () => {
+            state.galleryIndex = idx;
+            updateCarouselUI(false);
+            openLightbox();
+          });
+          track.appendChild(card);
+
+          const dot = document.createElement('button');
+          dot.type = 'button';
+          dot.setAttribute('aria-label', 'Slide ' + (idx + 1));
+          dot.className = 'h-2.5 rounded-full transition-all ' + (active ? 'w-7 bg-yellow-500' : 'w-2.5 bg-slate-300 hover:bg-yellow-400');
+          dot.addEventListener('click', () => {
+            state.galleryIndex = idx;
+            updateCarouselUI(true);
+          });
+          dotsEl.appendChild(dot);
+        });
+
+        if (counterEl) counterEl.textContent = (items.length ? state.galleryIndex + 1 : 0) + ' / ' + items.length;
+      }
+
+      function updateCarouselUI(shouldScroll) {
+        const items = config.gallery || [];
+        const track = document.getElementById('gallery-carousel');
+        const dotsEl = document.getElementById('gallery-dots');
+        const counterEl = document.getElementById('gallery-active-counter');
+        if (counterEl) counterEl.textContent = (items.length ? state.galleryIndex + 1 : 0) + ' / ' + items.length;
+
+        if (track) {
+          const cards = track.querySelectorAll('[data-slide-idx]');
+          cards.forEach((c, idx) => {
+            const active = idx === state.galleryIndex;
+            c.classList.toggle('border-yellow-500', active);
+            c.classList.toggle('ring-2', active);
+            c.classList.toggle('ring-yellow-200', active);
+            c.classList.toggle('border-slate-200', !active);
+          });
+          if (shouldScroll && cards[state.galleryIndex]) {
+            cards[state.galleryIndex].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' });
+          }
+        }
+        if (dotsEl) {
+          Array.from(dotsEl.children).forEach((dot, idx) => {
+            const active = idx === state.galleryIndex;
+            dot.className = 'h-2.5 rounded-full transition-all ' + (active ? 'w-7 bg-yellow-500' : 'w-2.5 bg-slate-300 hover:bg-yellow-400');
+          });
+        }
+      }
+
+      function renderSimulator() {
+        const monthly = Number((config.kpr && config.kpr[state.activeTenor]) || 0);
+        document.getElementById('sim-tenor-label').textContent = state.activeTenor + ' Tahun';
+        document.getElementById('sim-amount').textContent = formatRupiah(monthly);
+        document.getElementById('sim-daily').textContent = 'Setara ≈ ' + formatRupiah(monthly / 30) + ' / hari';
+
+        document.querySelectorAll('.tenor-btn').forEach((btn) => {
+          const t = Number(btn.getAttribute('data-tenor'));
+          if (t === state.activeTenor) {
+            btn.className = 'tenor-btn py-3.5 px-3 rounded-2xl font-extrabold text-sm sm:text-base border-2 border-accent bg-accent text-slate-950 shadow-md transition-all';
+          } else {
+            btn.className = 'tenor-btn py-3.5 px-3 rounded-2xl font-bold text-sm sm:text-base border-2 border-slate-200 bg-slate-50 text-slate-700 hover:border-yellow-400 transition-all';
+          }
+        });
+
+        const bkTenor = document.getElementById('bk-tenor');
+        if (bkTenor) bkTenor.value = String(state.activeTenor);
+      }
+
+      function startCountdown() {
+        if (state.timerId) clearInterval(state.timerId);
+        function tick() {
+          if (state.countdownSeconds <= 0) state.countdownSeconds = (1 * 86400) + (23 * 3600) + (59 * 60) + 59;
+          const d = Math.floor(state.countdownSeconds / 86400);
+          const h = Math.floor((state.countdownSeconds % 86400) / 3600);
+          const m = Math.floor((state.countdownSeconds % 3600) / 60);
+          const s = state.countdownSeconds % 60;
+          document.getElementById('cd-days').textContent = String(d).padStart(2, '0');
+          document.getElementById('cd-hours').textContent = String(h).padStart(2, '0');
+          document.getElementById('cd-mins').textContent = String(m).padStart(2, '0');
+          document.getElementById('cd-secs').textContent = String(s).padStart(2, '0');
+          state.countdownSeconds -= 1;
+        }
+        tick();
+        state.timerId = setInterval(tick, 1000);
+      }
+
+      function openLightbox() {
+        const items = config.gallery || [];
+        const item = items[state.galleryIndex];
+        if (!item) return;
+        const lbImg = document.getElementById('lb-img');
+        lbImg.src = resolveMediaSrc(item.src);
+        attachImgFallback(lbImg, item.title, item.src);
+        document.getElementById('lb-caption').textContent = item.title + ' — ' + item.desc;
+        document.getElementById('lightbox-modal').classList.remove('hidden');
+      }
+      function closeLightbox() { document.getElementById('lightbox-modal').classList.add('hidden'); }
+
+      function openBookingModal(defaultIntent) {
+        if (defaultIntent) {
+          const sel = document.getElementById('bk-intent');
+          if (sel) sel.value = defaultIntent;
+        }
+        document.getElementById('bk-tenor').value = String(state.activeTenor);
+        document.getElementById('booking-modal').classList.remove('hidden');
+      }
+      function closeBookingModal() { document.getElementById('booking-modal').classList.add('hidden'); }
+
+      function openLegalModal(type) {
+        const title = document.getElementById('legal-modal-title');
+        const body = document.getElementById('legal-modal-body');
+        if (type === 'privacy') {
+          title.textContent = 'Kebijakan Privasi — ' + config.developer;
+          body.innerHTML =
+            '<p><strong>' + config.developer + '</strong> menghormati privasi setiap pengunjung situs <strong>' + config.projectName + '</strong>.</p>' +
+            '<p>1. <strong>Data yang Dikumpulkan:</strong> Nama, nomor WhatsApp, dan pilihan tenor yang Anda kirim melalui formulir hanya digunakan oleh tim marketing kami untuk menjawab pertanyaan, menjadwalkan survei, dan membantu proses pengajuan KPR.</p>' +
+            '<p>2. <strong>Cookie &amp; Pixel:</strong> Kami dapat menggunakan cookie dan pixel analitik (Meta, TikTok, Google) untuk mengukur efektivitas informasi properti tanpa menjual data pribadi Anda kepada pihak ketiga.</p>' +
+            '<p>3. <strong>Keamanan Data:</strong> Anda berhak meminta penghapusan data kontak kapan saja dengan menghubungi nomor WhatsApp resmi kami.</p>';
+        } else {
+          title.textContent = 'Syarat & Ketentuan — ' + config.projectName;
+          body.innerHTML =
+            '<p>1. Informasi promo, bonus, dan estimasi angsuran KPR pada halaman ini bersifat indikatif dan dapat berubah sewaktu-waktu sesuai kebijakan developer dan bank penyalur.</p>' +
+            '<p>2. Persetujuan KPR (ACC), besaran plafon, serta suku bunga sepenuhnya merupakan kewenangan bank penyalur berdasarkan verifikasi data pemohon.</p>' +
+            '<p>3. Foto pada galeri merupakan dokumentasi kawasan/unit contoh sebagai gambaran visual hunian.</p>';
+        }
+        document.getElementById('legal-modal').classList.remove('hidden');
+      }
+
+      /* ============ CMS LOGIC (ZERO BASE64) ============ */
+      function renderAssetsChecklist() {
+        const ul = document.getElementById('cms-assets-checklist');
+        if (!ul) return;
+        const paths = new Set();
+        const addIfLocal = (p) => {
+          const s = (p || '').trim();
+          if (s && !/^https?:\/\//i.test(s) && !s.startsWith('data:')) paths.add(s);
+        };
+        addIfLocal(config.logoUrl);
+        addIfLocal(config.heroImg);
+        (config.banners || []).forEach((b) => addIfLocal(b.src));
+        (config.gallery || []).forEach((g) => addIfLocal(g.src));
+
+        if (!paths.size) {
+          ul.innerHTML = '<li class="text-emerald-700">Semua media memakai URL eksternal (R2/CDN) — tidak ada file lokal yang wajib diunggah.</li>';
+        } else {
+          ul.innerHTML = Array.from(paths).map((p) => '<li>📁 ' + p.replace(/</g, '&lt;') + '</li>').join('');
+        }
+      }
+
+      function switchCmsTab(tabId) {
+        state.activeCmsTab = tabId;
+        document.querySelectorAll('.cms-tab').forEach((btn) => {
+          const active = btn.getAttribute('data-tab') === tabId;
+          btn.className = 'cms-tab px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-colors ' +
+            (active ? 'bg-slate-900 text-yellow-400 shadow-xs' : 'bg-white text-slate-600 hover:bg-slate-200');
+        });
+        document.querySelectorAll('.cms-panel').forEach((p) => {
+          p.classList.toggle('hidden', p.id !== 'tab-' + tabId);
+        });
+        if (tabId === 'analytics') renderAnalyticsDashboard();
+        if (tabId === 'security') renderAssetsChecklist();
+      }
+
+      function populateCmsFields() {
+        document.getElementById('ed-project').value = config.projectName;
+        document.getElementById('ed-developer').value = config.developer;
+        document.getElementById('ed-logo-text').value = config.logoText || 'PP';
+        document.getElementById('ed-logo-url').value = config.logoUrl || '';
+        document.getElementById('ed-color-picker').value = config.accent || '#eab308';
+        document.getElementById('ed-font').value = config.fontFamily || "'Inter', system-ui, sans-serif";
+
+        document.getElementById('ed-badge').value = config.badge;
+        document.getElementById('ed-promo-prefix').value = config.headlinePrefix;
+        document.getElementById('ed-promo-highlight').value = config.headlineHighlight;
+        document.getElementById('ed-subtitle').value = config.subtitle;
+        document.getElementById('ed-hero-url').value = config.heroImg || 'assets/hero.webp';
+        document.getElementById('ed-wa').value = config.whatsapp;
+        document.getElementById('ed-loc-address').value = config.locationAddress;
+        document.getElementById('ed-gmaps-url').value = config.gmapsUrl;
+        document.getElementById('ed-cta-title').value = config.ctaTitle;
+        document.getElementById('ed-cta-subtitle').value = config.ctaSubtitle;
+
+        document.getElementById('ed-kpr-10').value = (config.kpr && config.kpr[10]) || 0;
+        document.getElementById('ed-kpr-15').value = (config.kpr && config.kpr[15]) || 0;
+        document.getElementById('ed-kpr-20').value = (config.kpr && config.kpr[20]) || 0;
+        document.getElementById('ed-sim-heading').value = config.simHeading;
+        document.getElementById('ed-sim-subheading').value = config.simSubheading;
+        document.getElementById('ed-sim-disclaimer').value = config.simDisclaimer;
+        document.getElementById('ed-sim-bonuses').value = (config.simBonuses || []).join('\n');
+
+        document.getElementById('ed-px-meta').value = (config.pixels && config.pixels.meta) || '';
+        document.getElementById('ed-px-tiktok').value = (config.pixels && config.pixels.tiktok) || '';
+        document.getElementById('ed-px-google').value = (config.pixels && config.pixels.google) || '';
+
+        document.getElementById('ed-new-user').value = '';
+        document.getElementById('ed-new-pass').value = '';
+
+        renderCmsBannersEditor();
+        renderCmsSpecsEditor();
+        renderCmsBenefitsEditor();
+        renderCmsGalleryEditor();
+        renderAnalyticsDashboard();
+        renderAssetsChecklist();
+      }
+
+      function renderCmsBannersEditor() {
+        const el = document.getElementById('cms-banners-list');
+        if (!el) return;
+        el.innerHTML = '';
+        (config.banners || []).forEach((b, idx) => {
+          const isVid = b.mediaType === 'video' || /\.(mp4|webm|ogg)(\?|$)/i.test(b.src || '');
+          const box = document.createElement('div');
+          box.className = 'p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-2';
+          box.innerHTML =
+            '<div class="flex items-center gap-1.5">' +
+              '<select data-ban-type="' + idx + '" class="px-2 py-1 rounded-lg border border-slate-300 text-[11px] font-bold bg-white">' +
+                '<option value="image"' + (!isVid ? ' selected' : '') + '>Gambar</option>' +
+                '<option value="video"' + (isVid ? ' selected' : '') + '>Video</option>' +
+              '</select>' +
+              '<input data-ban-tag="' + idx + '" type="text" value="' + (b.tag || '').replace(/"/g, '&quot;') + '" placeholder="Badge" class="flex-1 min-w-0 px-2 py-1 rounded-lg border border-slate-300 text-xs font-bold" />' +
+              '<button type="button" data-del-ban="' + idx + '" class="px-2 py-1 rounded-lg bg-red-50 text-red-600 text-xs font-bold hover:bg-red-100">✕</button>' +
+            '</div>' +
+            '<input data-ban-title="' + idx + '" type="text" value="' + (b.title || '').replace(/"/g, '&quot;') + '" placeholder="Judul Banner" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold" />' +
+            '<input data-ban-sub="' + idx + '" type="text" value="' + (b.sub || '').replace(/"/g, '&quot;') + '" placeholder="Subteks Banner" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />' +
+            '<input data-ban-url="' + idx + '" type="text" value="' + (b.src || '').replace(/"/g, '&quot;') + '" placeholder="assets/banner.webp, assets/video1.mp4, atau URL R2" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-mono" />' +
+            '<input data-ban-file="' + idx + '" type="file" accept="image/*,video/*" class="block w-full text-[11px] text-slate-600 file:mr-2 file:py-1 file:px-2 file:rounded-md file:border-0 file:text-[11px] file:font-bold file:bg-yellow-100 file:text-yellow-900" />';
+          el.appendChild(box);
+        });
+        el.querySelectorAll('[data-del-ban]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            collectDynamicListsFromCms();
+            config.banners.splice(Number(btn.getAttribute('data-del-ban')), 1);
+            renderCmsBannersEditor();
+            renderAssetsChecklist();
+          });
+        });
+        el.querySelectorAll('[data-ban-file]').forEach((inp) => {
+          inp.addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const idx = Number(inp.getAttribute('data-ban-file'));
+            const assetPath = toAssetPath(file);
+            collectDynamicListsFromCms();
+            config.banners[idx].mediaType = (file.type && file.type.startsWith('video/')) || /\.(mp4|webm|ogg)$/i.test(file.name) ? 'video' : 'image';
+            config.banners[idx].src = assetPath;
+            renderCmsBannersEditor();
+            renderAssetsChecklist();
+            applyConfig();
+            showAssetsReminder(assetPath);
+          });
+        });
+      }
+
+      function renderCmsSpecsEditor() {
+        const el = document.getElementById('cms-specs-list');
+        el.innerHTML = '';
+        (config.specs || []).forEach((sp, idx) => {
+          const box = document.createElement('div');
+          box.className = 'p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-2';
+          box.innerHTML =
+            '<input data-sp-label="' + idx + '" type="text" value="' + (sp.label || '').replace(/"/g, '&quot;') + '" placeholder="Label" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold" />' +
+            '<input data-sp-val="' + idx + '" type="text" value="' + (sp.value || '').replace(/"/g, '&quot;') + '" placeholder="Nilai Utama (mis. SHM)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold" />' +
+            '<input data-sp-sub="' + idx + '" type="text" value="' + (sp.sub || '').replace(/"/g, '&quot;') + '" placeholder="Keterangan" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />';
+          el.appendChild(box);
+        });
+      }
+
+      function renderCmsBenefitsEditor() {
+        const el = document.getElementById('cms-benefits-list');
+        el.innerHTML = '';
+        (config.benefits || []).forEach((b, idx) => {
+          const box = document.createElement('div');
+          box.className = 'p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-2';
+          box.innerHTML =
+            '<div class="flex gap-2">' +
+              '<input data-bn-emoji="' + idx + '" type="text" value="' + (b.emoji || '✨') + '" class="w-12 px-2 py-1.5 rounded-lg border border-slate-300 text-center text-sm" />' +
+              '<input data-bn-title="' + idx + '" type="text" value="' + (b.title || '').replace(/"/g, '&quot;') + '" placeholder="Judul Keunggulan" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold" />' +
+              '<button type="button" data-del-bn="' + idx + '" class="px-2 py-1 rounded-lg bg-red-50 text-red-600 text-xs font-bold hover:bg-red-100">✕</button>' +
+            '</div>' +
+            '<input data-bn-desc="' + idx + '" type="text" value="' + (b.desc || '').replace(/"/g, '&quot;') + '" placeholder="Deskripsi singkat" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />';
+          el.appendChild(box);
+        });
+        el.querySelectorAll('[data-del-bn]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            collectDynamicListsFromCms();
+            config.benefits.splice(Number(btn.getAttribute('data-del-bn')), 1);
+            renderCmsBenefitsEditor();
+          });
+        });
+      }
+
+      function renderCmsGalleryEditor() {
+        const el = document.getElementById('cms-gallery-list');
+        el.innerHTML = '';
+        (config.gallery || []).forEach((g, idx) => {
+          const box = document.createElement('div');
+          box.className = 'p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-2';
+          box.innerHTML =
+            '<div class="flex items-center gap-2">' +
+              '<input data-gal-title="' + idx + '" type="text" value="' + (g.title || '').replace(/"/g, '&quot;') + '" placeholder="Judul Foto" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold" />' +
+              '<button type="button" data-del-gal="' + idx + '" class="px-2 py-1 rounded-lg bg-red-50 text-red-600 text-xs font-bold hover:bg-red-100">✕</button>' +
+            '</div>' +
+            '<input data-gal-desc="' + idx + '" type="text" value="' + (g.desc || '').replace(/"/g, '&quot;') + '" placeholder="Deskripsi" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />' +
+            '<input data-gal-url="' + idx + '" type="text" value="' + (g.src || '').replace(/"/g, '&quot;') + '" placeholder="assets/foto-unit.webp atau URL Cloudflare R2" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-mono" />' +
+            '<input data-gal-file="' + idx + '" type="file" accept="image/*" class="block w-full text-[11px] text-slate-600 file:mr-2 file:py-1 file:px-2 file:rounded-md file:border-0 file:text-[11px] file:font-bold file:bg-yellow-100 file:text-yellow-900" />';
+          el.appendChild(box);
+        });
+        el.querySelectorAll('[data-del-gal]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            collectDynamicListsFromCms();
+            if (config.gallery.length > 1) {
+              config.gallery.splice(Number(btn.getAttribute('data-del-gal')), 1);
+              renderCmsGalleryEditor();
+              renderAssetsChecklist();
+            } else {
+              showToast('Minimal harus ada 1 foto galeri.');
+            }
+          });
+        });
+        el.querySelectorAll('[data-gal-file]').forEach((inp) => {
+          inp.addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const idx = Number(inp.getAttribute('data-gal-file'));
+            const assetPath = toAssetPath(file);
+            collectDynamicListsFromCms();
+            config.gallery[idx].src = assetPath;
+            renderCmsGalleryEditor();
+            renderAssetsChecklist();
+            applyConfig();
+            showAssetsReminder(assetPath);
+          });
+        });
+      }
+
+      function collectDynamicListsFromCms() {
+        (config.banners || []).forEach((b, idx) => {
+          const tp = document.querySelector('[data-ban-type="' + idx + '"]');
+          const tg = document.querySelector('[data-ban-tag="' + idx + '"]');
+          const ti = document.querySelector('[data-ban-title="' + idx + '"]');
+          const sb = document.querySelector('[data-ban-sub="' + idx + '"]');
+          const ur = document.querySelector('[data-ban-url="' + idx + '"]');
+          if (tp) b.mediaType = tp.value;
+          if (tg) b.tag = tg.value.trim();
+          if (ti) b.title = ti.value.trim();
+          if (sb) b.sub = sb.value.trim();
+          if (ur && ur.value.trim()) b.src = ur.value.trim();
+        });
+        (config.specs || []).forEach((sp, idx) => {
+          const l = document.querySelector('[data-sp-label="' + idx + '"]');
+          const v = document.querySelector('[data-sp-val="' + idx + '"]');
+          const s = document.querySelector('[data-sp-sub="' + idx + '"]');
+          if (l) sp.label = l.value.trim();
+          if (v) sp.value = v.value.trim();
+          if (s) sp.sub = s.value.trim();
+        });
+        (config.benefits || []).forEach((b, idx) => {
+          const em = document.querySelector('[data-bn-emoji="' + idx + '"]');
+          const ti = document.querySelector('[data-bn-title="' + idx + '"]');
+          const de = document.querySelector('[data-bn-desc="' + idx + '"]');
+          if (em) b.emoji = em.value.trim() || '✨';
+          if (ti) b.title = ti.value.trim();
+          if (de) b.desc = de.value.trim();
+        });
+        (config.gallery || []).forEach((g, idx) => {
+          const ti = document.querySelector('[data-gal-title="' + idx + '"]');
+          const de = document.querySelector('[data-gal-desc="' + idx + '"]');
+          const ur = document.querySelector('[data-gal-url="' + idx + '"]');
+          if (ti) g.title = ti.value.trim();
+          if (de) g.desc = de.value.trim();
+          if (ur && ur.value.trim()) g.src = ur.value.trim();
+        });
+      }
+
+      function renderBarList(containerId, obj) {
+        const el = document.getElementById(containerId);
+        if (!el) return;
+        const entries = Object.entries(obj || {});
+        const total = entries.reduce((sum, [, v]) => sum + v, 0) || 1;
+        if (!entries.length) {
+          el.innerHTML = '<p class="text-slate-400">Belum ada data.</p>';
+          return;
+        }
+        el.innerHTML = entries.map(([k, v]) => {
+          const pct = Math.round((v / total) * 100);
+          return (
+            '<div>' +
+              '<div class="flex justify-between font-semibold text-slate-700 mb-1"><span>' + k + '</span><span>' + v + ' (' + pct + '%)</span></div>' +
+              '<div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden"><div class="h-full bg-yellow-500 rounded-full" style="width:' + pct + '%"></div></div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      function renderAnalyticsDashboard() {
+        document.getElementById('an-views').textContent = analytics.views;
+        document.getElementById('an-leads').textContent = analytics.leads;
+        document.getElementById('an-kpr').textContent = analytics.kprClicks;
+        const conv = analytics.views > 0 ? ((analytics.leads / analytics.views) * 100).toFixed(1) : '0.0';
+        document.getElementById('an-conv').textContent = conv + '%';
+        renderBarList('an-devices', analytics.devices);
+        renderBarList('an-sources', analytics.sources);
+        renderBarList('an-regions', analytics.regions);
+
+        const logsEl = document.getElementById('an-logs');
+        if (!analytics.logs.length) {
+          logsEl.innerHTML = '<p class="py-3 text-slate-400">Belum ada riwayat aktivitas.</p>';
+        } else {
+          logsEl.innerHTML = analytics.logs.map((l) =>
+            '<div class="py-2 flex items-center justify-between gap-3">' +
+              '<div><span class="font-bold text-slate-800">' + l.event + '</span> <span class="text-slate-500">— ' + l.detail + '</span></div>' +
+              '<span class="text-[11px] text-slate-400 shrink-0">' + l.time + '</span>' +
+            '</div>'
+          ).join('');
+        }
+      }
+
+      function saveCmsChanges() {
+        collectDynamicListsFromCms();
+        config.projectName = document.getElementById('ed-project').value.trim() || DEFAULT_CONFIG.projectName;
+        config.developer = document.getElementById('ed-developer').value.trim() || DEFAULT_CONFIG.developer;
+        config.logoText = document.getElementById('ed-logo-text').value.trim() || 'PP';
+        config.logoUrl = document.getElementById('ed-logo-url').value.trim();
+        config.fontFamily = document.getElementById('ed-font').value;
+
+        config.badge = document.getElementById('ed-badge').value.trim() || ('✨ ' + config.projectName);
+        config.headlinePrefix = document.getElementById('ed-promo-prefix').value.trim() || DEFAULT_CONFIG.headlinePrefix;
+        config.headlineHighlight = document.getElementById('ed-promo-highlight').value.trim() || DEFAULT_CONFIG.headlineHighlight;
+        config.subtitle = document.getElementById('ed-subtitle').value.trim() || DEFAULT_CONFIG.subtitle;
+        config.heroImg = document.getElementById('ed-hero-url').value.trim() || DEFAULT_CONFIG.heroImg;
+        config.whatsapp = document.getElementById('ed-wa').value.trim() || DEFAULT_CONFIG.whatsapp;
+        config.locationAddress = document.getElementById('ed-loc-address').value.trim() || DEFAULT_CONFIG.locationAddress;
+        config.gmapsUrl = normalizeMapsUrl(document.getElementById('ed-gmaps-url').value.trim() || DEFAULT_CONFIG.gmapsUrl);
+        config.ctaTitle = document.getElementById('ed-cta-title').value.trim() || DEFAULT_CONFIG.ctaTitle;
+        config.ctaSubtitle = document.getElementById('ed-cta-subtitle').value.trim() || DEFAULT_CONFIG.ctaSubtitle;
+
+        config.kpr = {
+          10: Number(document.getElementById('ed-kpr-10').value) || 0,
+          15: Number(document.getElementById('ed-kpr-15').value) || 0,
+          20: Number(document.getElementById('ed-kpr-20').value) || 0
+        };
+        config.simHeading = document.getElementById('ed-sim-heading').value.trim() || DEFAULT_CONFIG.simHeading;
+        config.simSubheading = document.getElementById('ed-sim-subheading').value.trim() || DEFAULT_CONFIG.simSubheading;
+        config.simDisclaimer = document.getElementById('ed-sim-disclaimer').value.trim();
+        config.simBonuses = document.getElementById('ed-sim-bonuses').value.split('\n').map((x) => x.trim()).filter(Boolean);
+
+        config.pixels = {
+          meta: document.getElementById('ed-px-meta').value.trim(),
+          tiktok: document.getElementById('ed-px-tiktok').value.trim(),
+          google: document.getElementById('ed-px-google').value.trim()
+        };
+
+        const newUser = document.getElementById('ed-new-user').value.trim();
+        const newPass = document.getElementById('ed-new-pass').value.trim();
+        if (newUser) config.authUser = newUser;
+        if (newPass) config.authPass = newPass;
+
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(config)); } catch (e) {}
+        applyConfig();
+        renderAssetsChecklist();
+        showToast('Semua perubahan CMS disimpan (mode ringan tanpa Base64)!');
+      }
+
+      function exportPublishableHtml() {
+        saveCmsChanges();
+        const docHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const safeJson = JSON.stringify(config).replace(/<\/script>/gi, '<\\/script>');
+        const startMarker = '/* __DEFAULT_CONFIG_START__ */';
+        const endMarker = '/* __DEFAULT_CONFIG_END__ */';
+        const sIdx = docHtml.indexOf(startMarker);
+        const eIdx = docHtml.indexOf(endMarker);
+        let finalHtml = docHtml;
+        if (sIdx !== -1 && eIdx !== -1) {
+          finalHtml = docHtml.slice(0, sIdx + startMarker.length) +
+            '\n      const DEFAULT_CONFIG = ' + safeJson + ';\n      ' +
+            docHtml.slice(eIdx);
+        }
+        const blob = new Blob([finalHtml], { type: 'text/html;charset=utf-8' });
+        const sizeKb = Math.round(blob.size / 1024);
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'index.html';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('index.html (' + sizeKb + ' KB) diunduh! Jangan lupa sertakan folder assets/ saat deploy.');
+      }
+
+      function initMap() {
+        if (typeof L === 'undefined') return;
+        const parsed = extractCoordsFromMapsUrl(config.gmapsUrl);
+        const lat = parsed ? parsed[0] : -2.94335;
+        const lng = parsed ? parsed[1] : 104.80178;
+        const safeMapsUrl = normalizeMapsUrl(config.gmapsUrl);
+        state.mapInstance = L.map('map-container', { scrollWheelZoom: false }).setView([lat, lng], 14);
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+          attribution: 'Tiles &copy; Esri'
+        }).addTo(state.mapInstance);
+        state.mapMarker = L.marker([lat, lng])
+          .addTo(state.mapInstance)
+          .bindPopup(
+            '<strong>' + config.projectName + ' — ' + config.developer + '</strong><br/>' +
+            config.locationAddress + '<br/>' +
+            '<a href="' + safeMapsUrl + '" target="_blank" rel="noopener noreferrer" style="color:#ca8a04;font-weight:700;text-decoration:underline;">Buka di Google Maps →</a>'
+          )
+          .openPopup();
+      }
+
+      // Wire public events
+      document.getElementById('btn-mobile-menu').addEventListener('click', () => {
+        document.getElementById('mobile-menu').classList.toggle('hidden');
+      });
+      document.querySelectorAll('.mobile-nav-link').forEach((a) => {
+        a.addEventListener('click', () => document.getElementById('mobile-menu').classList.add('hidden'));
+      });
+
+      ['btn-nav-wa', 'btn-mobile-wa', 'btn-hero-wa', 'btn-cta-wa', 'btn-float-wa'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('click', () => openBookingModal('Ambil Promo All In'));
+      });
+      document.getElementById('btn-promo-claim').addEventListener('click', () => openBookingModal('Ambil Promo All In'));
+      document.getElementById('btn-sim-wa').addEventListener('click', () => openBookingModal('Tanya Syarat KPR'));
+      document.getElementById('btn-loc-survei').addEventListener('click', () => openBookingModal('Jadwal Survei Lokasi'));
+
+      document.querySelectorAll('.tenor-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.activeTenor = Number(btn.getAttribute('data-tenor'));
+          analytics.kprClicks += 1;
+          saveAnalytics();
+          renderSimulator();
+        });
+      });
+
+      document.getElementById('btn-gal-prev').addEventListener('click', () => {
+        const len = (config.gallery || []).length || 1;
+        state.galleryIndex = (state.galleryIndex - 1 + len) % len;
+        updateCarouselUI(true);
+      });
+      document.getElementById('btn-gal-next').addEventListener('click', () => {
+        const len = (config.gallery || []).length || 1;
+        state.galleryIndex = (state.galleryIndex + 1) % len;
+        updateCarouselUI(true);
+      });
+
+      document.getElementById('btn-lb-close').addEventListener('click', closeLightbox);
+      document.getElementById('btn-lb-prev').addEventListener('click', () => {
+        const len = (config.gallery || []).length || 1;
+        state.galleryIndex = (state.galleryIndex - 1 + len) % len;
+        updateCarouselUI(true);
+        openLightbox();
+      });
+      document.getElementById('btn-lb-next').addEventListener('click', () => {
+        const len = (config.gallery || []).length || 1;
+        state.galleryIndex = (state.galleryIndex + 1) % len;
+        updateCarouselUI(true);
+        openLightbox();
+      });
+
+      document.getElementById('btn-booking-close').addEventListener('click', closeBookingModal);
+      document.getElementById('booking-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('bk-name').value.trim();
+        const phone = document.getElementById('bk-phone').value.trim();
+        const tenor = document.getElementById('bk-tenor').value;
+        const intent = document.getElementById('bk-intent').value;
+        const est = formatRupiah((config.kpr && config.kpr[Number(tenor)]) || 0);
+        recordLead(name + ' (' + intent + ', Tenor ' + tenor + ' Thn)');
+        const text = encodeURIComponent(
+          'Halo Marketing ' + config.projectName + ' (' + config.developer + '),\n' +
+          'Nama saya ' + name + ' (' + phone + ').\n' +
+          'Keperluan: ' + intent + '\n' +
+          'Simulasi Tenor: ' + tenor + ' Tahun (' + est + '/bln).\n' +
+          'Mohon info promo & ketersediaan unitnya.'
+        );
+        const cleanWa = (config.whatsapp || '62881080503515').replace(/[^0-9]/g, '');
+        window.open('https://wa.me/' + cleanWa + '?text=' + text, '_blank', 'noopener');
+        closeBookingModal();
+        showToast('Membuka WhatsApp Marketing...');
+      });
+
+      // Legal & Cookie modals
+      document.querySelectorAll('.btn-legal-modal').forEach((btn) => {
+        btn.addEventListener('click', () => openLegalModal(btn.getAttribute('data-legal')));
+      });
+      document.getElementById('btn-legal-close').addEventListener('click', () => {
+        document.getElementById('legal-modal').classList.add('hidden');
+      });
+      document.getElementById('btn-cookie-accept').addEventListener('click', () => {
+        try { localStorage.setItem(COOKIE_KEY, '1'); } catch (e) {}
+        document.getElementById('cookie-banner').classList.add('hidden');
+      });
+      document.getElementById('btn-cookie-close').addEventListener('click', () => {
+        document.getElementById('cookie-banner').classList.add('hidden');
+      });
+
+      // Reliable Google Maps button handler
+      document.getElementById('loc-gmaps-link').addEventListener('click', (e) => {
+        e.preventDefault();
+        const url = normalizeMapsUrl(config.gmapsUrl);
+        const win = window.open(url, '_blank', 'noopener,noreferrer');
+        if (!win) {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = url;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+            showToast('Link Google Maps disalin! Tempel di browser Anda.');
+          } catch (err) {
+            window.location.href = url;
+          }
+        }
+      });
+
+      // Banner Slideshow controls
+      document.getElementById('btn-banner-prev').addEventListener('click', () => {
+        const len = (config.banners || []).length || 1;
+        state.bannerIndex = (state.bannerIndex - 1 + len) % len;
+        renderBanners();
+      });
+      document.getElementById('btn-banner-next').addEventListener('click', () => {
+        const len = (config.banners || []).length || 1;
+        state.bannerIndex = (state.bannerIndex + 1) % len;
+        renderBanners();
+      });
+      const bannerStage = document.getElementById('banner-stage');
+      bannerStage.addEventListener('mouseenter', () => { state.bannerPaused = true; });
+      bannerStage.addEventListener('mouseleave', () => { state.bannerPaused = false; });
+
+      document.getElementById('btn-add-banner').addEventListener('click', () => {
+        collectDynamicListsFromCms();
+        if (!config.banners) config.banners = [];
+        config.banners.push({
+          mediaType: 'image',
+          tag: 'PROMO TERBARU',
+          title: 'Judul Banner Promo Baru',
+          sub: 'Deskripsi singkat penawaran menarik untuk calon pembeli.',
+          src: 'assets/banner-baru.webp'
+        });
+        renderCmsBannersEditor();
+        renderAssetsChecklist();
+      });
+
+      // CMS Login & Trusted Device
+      document.getElementById('btn-open-cms').addEventListener('click', () => {
+        if (state.cmsAuthed) {
+          populateCmsFields();
+          switchCmsTab(state.activeCmsTab);
+          document.getElementById('cms-dashboard').classList.remove('hidden');
+        } else {
+          let trusted = null;
+          try {
+            const raw = localStorage.getItem(TRUSTED_KEY);
+            if (raw) trusted = JSON.parse(raw);
+          } catch (e) {}
+          document.getElementById('cms-user').value = (trusted && trusted.u) ? trusted.u : '';
+          document.getElementById('cms-pass').value = (trusted && trusted.p) ? trusted.p : '';
+          document.getElementById('cms-remember-device').checked = Boolean(trusted && trusted.u);
+          document.getElementById('cms-pass').type = 'password';
+          document.getElementById('cms-login-error').classList.add('hidden');
+          document.getElementById('cms-login-modal').classList.remove('hidden');
+        }
+      });
+      document.getElementById('btn-cms-login-close').addEventListener('click', () => {
+        document.getElementById('cms-login-modal').classList.add('hidden');
+      });
+      document.getElementById('btn-toggle-pass').addEventListener('click', () => {
+        const inp = document.getElementById('cms-pass');
+        const isPass = inp.type === 'password';
+        inp.type = isPass ? 'text' : 'password';
+        const icon = document.getElementById('icon-pass-eye');
+        if (icon) {
+          icon.setAttribute('data-lucide', isPass ? 'eye-off' : 'eye');
+          if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+      });
+      document.getElementById('btn-toggle-new-pass').addEventListener('click', () => {
+        const inp = document.getElementById('ed-new-pass');
+        inp.type = inp.type === 'password' ? 'text' : 'password';
+      });
+
+      document.getElementById('cms-login-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const u = document.getElementById('cms-user').value.trim();
+        const p = document.getElementById('cms-pass').value;
+        const err = document.getElementById('cms-login-error');
+        if (u === config.authUser && p === config.authPass) {
+          state.cmsAuthed = true;
+          const remember = document.getElementById('cms-remember-device').checked;
+          try {
+            if (remember) localStorage.setItem(TRUSTED_KEY, JSON.stringify({ u: u, p: p }));
+            else localStorage.removeItem(TRUSTED_KEY);
+          } catch (ex) {}
+          err.classList.add('hidden');
+          document.getElementById('cms-login-modal').classList.add('hidden');
+          populateCmsFields();
+          switchCmsTab('brand');
+          document.getElementById('cms-dashboard').classList.remove('hidden');
+        } else {
+          err.textContent = 'Username atau password tidak sesuai.';
+          err.classList.remove('hidden');
+        }
+      });
+
+      // CMS Dashboard Controls
+      document.querySelectorAll('.cms-tab').forEach((btn) => {
+        btn.addEventListener('click', () => switchCmsTab(btn.getAttribute('data-tab')));
+      });
+      document.getElementById('btn-cms-close').addEventListener('click', () => {
+        document.getElementById('cms-dashboard').classList.add('hidden');
+      });
+      document.getElementById('btn-cms-logout').addEventListener('click', () => {
+        state.cmsAuthed = false;
+        document.getElementById('cms-dashboard').classList.add('hidden');
+        showToast('Anda telah keluar dari CMS.');
+      });
+      document.getElementById('btn-cms-save').addEventListener('click', saveCmsChanges);
+      document.getElementById('btn-cms-export').addEventListener('click', exportPublishableHtml);
+      document.getElementById('btn-export-html-2').addEventListener('click', exportPublishableHtml);
+
+      document.querySelectorAll('#theme-swatches button').forEach((sw) => {
+        sw.addEventListener('click', () => {
+          config.accent = sw.getAttribute('data-color');
+          config.accentDark = sw.getAttribute('data-dark');
+          document.getElementById('ed-color-picker').value = config.accent;
+          document.querySelectorAll('#theme-swatches button').forEach((b) => b.classList.remove('ring-2', 'ring-offset-2'));
+          sw.classList.add('ring-2', 'ring-offset-2');
+          applyConfig();
+        });
+      });
+      document.getElementById('ed-color-picker').addEventListener('input', (e) => {
+        config.accent = e.target.value;
+        config.accentDark = darkenHex(config.accent, 0.85);
+        applyConfig();
+      });
+
+      // Local File Pickers -> Automatically map to assets/nama-file.ext (Zero Base64)
+      document.getElementById('ed-logo-upload').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const assetPath = toAssetPath(file);
+        config.logoUrl = assetPath;
+        document.getElementById('ed-logo-url').value = assetPath;
+        applyConfig();
+        renderAssetsChecklist();
+        showAssetsReminder(assetPath);
+      });
+      document.getElementById('btn-clear-logo').addEventListener('click', () => {
+        config.logoUrl = '';
+        document.getElementById('ed-logo-url').value = '';
+        applyConfig();
+        renderAssetsChecklist();
+        showToast('Logo dikembalikan ke inisial teks.');
+      });
+      document.getElementById('ed-hero-upload').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const assetPath = toAssetPath(file);
+        config.heroImg = assetPath;
+        document.getElementById('ed-hero-url').value = assetPath;
+        applyConfig();
+        renderAssetsChecklist();
+        showAssetsReminder(assetPath);
+      });
+
+      document.getElementById('btn-add-benefit').addEventListener('click', () => {
+        collectDynamicListsFromCms();
+        config.benefits.push({ emoji: '⭐', title: 'Keunggulan Baru', desc: 'Deskripsi keunggulan produk.' });
+        renderCmsBenefitsEditor();
+      });
+      document.getElementById('btn-add-slide').addEventListener('click', () => {
+        collectDynamicListsFromCms();
+        config.gallery.push({ title: 'Slide Baru', desc: 'Keterangan foto unit.', src: 'assets/galeri-baru.webp' });
+        renderCmsGalleryEditor();
+        renderAssetsChecklist();
+      });
+
+      document.getElementById('btn-reset-analytics').addEventListener('click', () => {
+        analytics = {
+          views: 0, leads: 0, kprClicks: 0,
+          devices: { Mobile: 0, Desktop: 0, Tablet: 0 },
+          sources: { 'Facebook / IG': 0, 'TikTok': 0, 'Google Ads': 0, 'Direct / Organik': 0 },
+          regions: {}, logs: []
+        };
+        saveAnalytics();
+        renderAnalyticsDashboard();
+        showToast('Data analitik direset ke 0.');
+      });
+
+      document.getElementById('btn-forget-device').addEventListener('click', () => {
+        try { localStorage.removeItem(TRUSTED_KEY); } catch (e) {}
+        showToast('Username & password tersimpan di perangkat ini telah dihapus.');
+      });
+
+      document.getElementById('btn-cms-reset-default').addEventListener('click', () => {
+        config = cloneDeep(DEFAULT_CONFIG);
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        populateCmsFields();
+        applyConfig();
+        showToast('Semua konten dikembalikan ke default.');
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeLightbox();
+          closeBookingModal();
+          document.getElementById('legal-modal').classList.add('hidden');
+          document.getElementById('cms-login-modal').classList.add('hidden');
+          document.getElementById('cms-dashboard').classList.add('hidden');
+        }
+      });
+
+      // Boot
+      applyConfig();
+      startBannerAutoplay();
+      startCountdown();
+      initMap();
+      recordVisit();
+      try {
+        if (!localStorage.getItem(COOKIE_KEY)) {
+          document.getElementById('cookie-banner').classList.remove('hidden');
+        }
+      } catch (e) {}
+    })();
+  </script>
+</body>
+</html>
